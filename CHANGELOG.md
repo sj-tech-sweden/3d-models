@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/sj-tech-sweden/3d-models/compare/v0.4.0...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* add 66 models of products, stands, rigging, instruments and transport ([#8](https://github.com/sj-tech-sweden/3d-models/issues/8)) ([8602e5f](https://github.com/sj-tech-sweden/3d-models/commit/8602e5f45a731dd34f55c0810a8045090a7d7da4))
+
 ## [0.4.0](https://github.com/sj-tech-sweden/3d-models/compare/v0.3.0...v0.4.0) (2026-12-26)
 
 
