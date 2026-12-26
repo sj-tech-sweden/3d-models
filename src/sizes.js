@@ -18,7 +18,7 @@ const TYPICAL_CM = {
   electric_guitar: [45, 40, 105], acoustic_guitar: [45, 45, 110], bass_guitar: [45, 40, 120], violin: [21, 9, 60], cello: [44, 28, 122],
   double_bass: [66, 50, 182], trumpet: [16, 13, 48], grand_piano: [150, 170, 102],
   bench: [180, 40, 46], lectern: [60, 48, 118], truss_triangle: [200, 29, 26], truss_corner: [60, 60, 29], ptz_camera: [17, 17, 18],
-  power_distro: [45, 30, 45], cable_reel: [34, 30, 42], cable_coil: [36, 36, 8], cable_ramp: [90, 50, 7],
+  power_distro: [45, 30, 45], cable_reel: [22.9, 31, 36.7], cable_coil: [36, 36, 8], cable_ramp: [90, 50, 7],
   radial_j48: [8.4, 12.7, 4.8], behringer_di100: [15, 13, 6], bodypack: [6.5, 2.5, 18], speaker_stand: [110, 110, 140],
   mic_stand_straight: [26, 26, 150], mic_stand_tripod: [60, 60, 150], mic_stand_tripod_boom: [60, 110, 170],
   yamaha_dxr10: [30.5, 31, 50.2], yamaha_dxr12: [36.2, 35, 60.1], yamaha_dxs12: [40, 57, 56.7], yamaha_dxs15: [48, 61.4, 61.1],
@@ -35,7 +35,7 @@ const TYPICAL_CM = {
   confidence_monitor: [75, 50, 45], camera_crane: [120, 500, 260], panasonic_ac90: [16, 35, 19.5], nikon_d610: [14.1, 15, 11.3],
   truss_base: [60, 60, 9], truss_circle: [300, 300, 29], truss_totem: [60, 60, 200], stage_roof: [800, 600, 550],
   foh_riser: [250, 250, 150], seating_row: [250, 55, 85], sofa: [210, 90, 82], bar_table: [70, 70, 110],
-  power_drop: [30, 34, 14], sdi_drum: [26.3, 31, 36.7], network_drum: [26.3, 31, 36.7], hand_truck: [50, 50, 120],
+  power_drop: [30, 34, 14], sdi_drum: [22.9, 31, 36.7], network_drum: [22.9, 31, 36.7], hand_truck: [50, 50, 120],
   trolley: [60, 95, 95], pallet: [80, 120, 14.4], van: [200, 550, 250],
 }
 export function typicalSize(key) {
