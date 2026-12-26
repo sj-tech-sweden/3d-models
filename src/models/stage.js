@@ -1,4 +1,4 @@
-import { METAL, DARK, clamp, box, ball, bar, lengthwise, arc } from '../parts.js'
+import { METAL, DARK, clamp, box, ball, bar, wedge, lengthwise, arc } from '../parts.js'
 
 // Box truss along its longest side: four chords and a zigzag of braces on each face.
 function truss(w, d, h) {
@@ -28,6 +28,73 @@ function truss(w, d, h) {
       out.push(bar(point(-end + bay * stepLength, ...p), point(-end + (bay + 1) * stepLength, ...q), r * 0.45, METAL, 'metal'))
     }
   })
+  return out
+}
+
+// Triangular truss along its longest side: two chords low and one high, with a zigzag between them.
+function triangularTruss(w, d, h) {
+  const along = h > Math.max(w, d) ? 2 : w >= d ? 0 : 1
+  const length = [w, d, h][along]
+  const [a, b] = [[1, 2], [0, 2], [0, 1]][along]
+  const size = [w, d, h]
+  const r = Math.min(size[a], size[b]) * 0.085
+  const point = (t, u, v) => {
+    const p = [0, 0, h / 2]
+    p[along] += t
+    p[a] += u * (size[a] / 2 - r)
+    p[b] += v * (size[b] / 2 - r)
+    return p
+  }
+  const corners = [[-1, -1], [1, -1], [0, 1]]
+  const bays = clamp(Math.round(length / Math.max(size[a], size[b])), 1, 8)
+  const end = length / 2 - r
+  const step = (2 * end) / bays
+  return corners.flatMap((from, i) => {
+    const to = corners[(i + 1) % 3]
+    return [
+      bar(point(-length / 2, ...from), point(length / 2, ...from), r, METAL, 'metal'),
+      ...[-end, end].map(t => bar(point(t, ...from), point(t, ...to), r * 0.5, METAL, 'metal')),
+      ...Array.from({ length: bays }, (_, bay) => {
+        const [p, q] = bay % 2 ? [to, from] : [from, to]
+        return bar(point(-end + bay * step, ...p), point(-end + (bay + 1) * step, ...q), r * 0.45, METAL, 'metal')
+      }),
+    ]
+  })
+}
+
+// Box truss that turns 90 degrees. It is as thick as its shortest side, and its corner is at the back
+// to the left when it lies down.
+function trussCorner(w, d, h) {
+  const size = [w, d, h]
+  const flat = size.lastIndexOf(Math.min(...size))
+  const [a, b] = [0, 1, 2].filter(axis => axis !== flat)
+  const thick = Math.min(size[flat], Math.min(size[a], size[b]) * 0.6)
+  const r = thick * 0.07
+  const [ha, hb] = [size[a] / 2 - r, size[b] / 2 - r]
+  const inner = thick - 2 * r
+  const point = (u, v, level) => {
+    const p = [0, 0, h / 2]
+    p[a] += u
+    p[b] += v
+    p[flat] += level * (thick / 2 - r)
+    return p
+  }
+  const tube = (from, to, share = 1) => bar(point(...from), point(...to), r * share, METAL, 'metal')
+  const [ia, ib] = [-ha + inner, -hb + inner] // the inside of the turn
+  const ends = [size[a] / 2, size[b] / 2]
+  const out = []
+  for (const level of [-1, 1]) {
+    out.push(
+      tube([-ha, -hb, level], [ends[0], -hb, level]), tube([-ha, -hb, level], [-ha, ends[1], level]),
+      tube([ia, ib, level], [ends[0], ib, level]), tube([ia, ib, level], [ia, ends[1], level]),
+      tube([-ha, ib, level], [ia, ib, level], 0.6), tube([ia, -hb, level], [ia, ib, level], 0.6), // the corner's own frame
+      tube([-ha, -hb, level], [ia, ib, level], 0.5),
+      tube([ha, -hb, level], [ha, ib, level], 0.6), tube([-ha, hb, level], [ia, hb, level], 0.6),
+      tube([ia, -hb, level], [ha, ib, level], 0.45), tube([-ha, ib, level], [ia, hb, level], 0.45),
+    )
+  }
+  for (const [u, v] of [[-ha, -hb], [ia, ib], [ia, -hb], [-ha, ib], [ha, -hb], [ha, ib], [-ha, hb], [ia, hb]]) out.push(tube([u, v, -1], [u, v, 1], 0.6))
+  for (const [from, to] of [[[ia, -hb], [ha, -hb]], [[-ha, ib], [-ha, hb]], [[ia, ib], [ha, ib]], [[ia, ib], [ia, hb]]]) out.push(tube([...from, -1], [...to, 1], 0.45))
   return out
 }
 
@@ -196,7 +263,51 @@ export function tripod(w, d, h) {
   return out
 }
 
+// Boards on two trestles, with a back when it is higher than a seat.
+function bench(w, d, h) {
+  const seat = h > d * 1.6 ? h * 0.5 : h
+  const thick = Math.min(seat * 0.1, 5)
+  const leg = Math.min(w * 0.05, 6)
+  const deep = seat < h ? d * 0.9 : d // the back stands behind the seat
+  const front = (d - deep) / 2
+  const color = '#a9794a'
+  return [
+    ...[-1, 0, 1].map(i => box(0, front + i * deep * 0.34, seat - thick / 2, w, deep * 0.32, thick, color)),
+    ...[-1, 1].flatMap(side => [
+      box(side * w * 0.4, front, seat - thick * 1.4, leg, deep * 0.94, thick * 0.8, '#6b4a2c'),
+      ...[-1, 1].map(end => box(side * w * 0.4, front + end * deep * 0.38, (seat - thick) / 2, leg, deep * 0.14, seat - thick, '#6b4a2c')),
+    ]),
+    box(0, front, seat * 0.35, w * 0.8, deep * 0.08, thick, '#6b4a2c'),
+    ...(seat < h ? [
+      ...[-1, 1].map(side => box(side * w * 0.4, -d * 0.47, (h + seat * 0.8) / 2, leg, d * 0.06, h - seat * 0.8, '#6b4a2c')),
+      ...[0.62, 0.9].map(share => box(0, -d * 0.42, seat + (h - seat) * share, w, d * 0.04, (h - seat) * 0.2, color)),
+    ] : []),
+  ]
+}
+
+// Its front is towards the audience: whoever speaks stands behind it, where the top slopes down.
+function lectern(w, d, h) {
+  const foot = h * 0.04
+  const low = h * 0.8
+  const high = h * 0.9
+  const thick = h * 0.025
+  const r = Math.min(w, d) * 0.012
+  return [
+    box(0, 0, foot / 2, w * 0.86, d * 0.9, foot, '#3a3d42'),
+    box(0, 0, (foot + low) / 2, w * 0.6, d * 0.5, low - foot, '#7a5434'),
+    box(0, d * 0.26, (foot + low) / 2, w * 0.72, d * 0.03, low - foot, '#8f6540'),
+    wedge(0, w * 0.96, [[-d * 0.48, low - thick], [d * 0.48, low - thick], [d * 0.48, high], [-d * 0.48, low]], '#7a5434'),
+    wedge(0, w * 0.6, [[-d * 0.36, low + (high - low) * 0.125], [d * 0.24, low + (high - low) * 0.75], [d * 0.24, low + (high - low) * 0.75 + thick * 0.3], [-d * 0.36, low + (high - low) * 0.125 + thick * 0.3]], '#e9edf2'), // the speech
+    box(0, -d * 0.485, low + thick * 0.2, w, d * 0.03, thick * 1.6, '#5e3f26'),
+    ...[-1, 1].flatMap(side => [
+      bar([side * w * 0.38, d * 0.36, high - thick], [side * w * 0.34, d * 0.3, h * 0.97], r, DARK),
+      bar([side * w * 0.34, d * 0.3, h * 0.97], [side * w * 0.3, d * 0.12, h - r * 2.4], r, DARK),
+      bar([side * w * 0.3, d * 0.12, h - r * 2.4], [side * w * 0.28, d * 0.02, h - r * 2.4], r * 2.2, '#34373c', 'grille'),
+    ]),
+  ]
+}
+
 export const stage = {
   truss, chain_hoist: chainHoist, clamp: pipeClamp, shackle, stage_deck: stageDeck, stage_leg: stageLeg, drape, barrier, tripod,
-  table, chair,
+  truss_triangle: triangularTruss, truss_corner: trussCorner, table, chair, bench, lectern,
 }

@@ -6,12 +6,14 @@
 // z up from 0. Nothing may stick out of the item's width, depth and height.
 //
 // Shapes: box { x, y, z, sx, sy, sz }, ball { x, y, z, sx, sy, sz } (an ellipsoid with those
-// outer sizes), bar { from, to, r, r2 } (a round bar, or a cone when r2 differs) and wedge
+// outer sizes), bar { from, to, r, r2 } (a round bar, or a cone when r2 differs), wedge
 // { x, sx, side } (four corners [y, z] seen from the side, from the lower back by the lower front
-// and the upper front to the upper back, sx wide). x, y, z is the centre. `finish` picks the
-// surface: laminate, metal, grille, screen or plain.
+// and the upper front to the upper back, sx wide) and plate { flat, outline, from, to } (any outline
+// with a thickness, see parts.js). x, y, z is the centre. `finish` picks the surface: laminate,
+// metal, grille, screen or plain.
 import { cases, flightCaseFrame } from './models/cases.js'
 import { sound } from './models/sound.js'
+import { instruments } from './models/instruments.js'
 import { lighting } from './models/lighting.js'
 import { effects } from './models/effects.js'
 import { video } from './models/video.js'
@@ -23,7 +25,7 @@ import { tools } from './models/tools.js'
 export { caseLift } from './models/cases.js'
 
 // Every model that can be chosen, by group and in the order they are listed.
-const GROUPS = { cases, sound, lighting, effects, video, stage, power, network, tools }
+const GROUPS = { cases, sound, instruments, lighting, effects, video, stage, power, network, tools }
 
 export const PLAIN_BOX = 'box' // chosen on purpose: a box, even when the category or type has a model
 export const DEFAULT_CASE = 'flight_case'
@@ -50,6 +52,10 @@ const TYPICAL_CM = {
   clamp: [12, 5, 14], shackle: [10, 3.5, 12], stage_leg: [5, 5, 60], drape: [300, 45, 300], table: [180, 75, 74], chair: [48, 50, 85],
   generator: [70, 50, 52], battery: [1.5, 1.5, 5], network_switch: [48, 25, 4.5], access_point: [20, 20, 4],
   toolbox: [45, 22, 24], ladder: [50, 100, 160], tape_roll: [11, 11, 5], roll: [150, 22, 22],
+  column_speaker: [35, 45, 200], di_box: [11, 13, 5], condenser_mic: [6, 6, 19], headset_mic: [15, 19, 9], boundary_mic: [9, 12, 2.5],
+  electric_guitar: [45, 40, 105], acoustic_guitar: [45, 45, 110], bass_guitar: [45, 40, 120], violin: [21, 9, 60], cello: [44, 28, 122],
+  double_bass: [66, 50, 182], trumpet: [16, 13, 48], grand_piano: [150, 170, 102],
+  bench: [180, 40, 46], lectern: [60, 48, 118], truss_triangle: [200, 29, 26], truss_corner: [60, 60, 29], ptz_camera: [17, 17, 18],
   power_distro: [45, 30, 45], cable_reel: [34, 30, 42], cable_coil: [36, 36, 8], cable_ramp: [90, 50, 7],
 }
 export function typicalSize(key) {

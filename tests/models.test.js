@@ -8,11 +8,18 @@ const RELEASED = `
   laser mirror_ball lamp_bulb hazer confetti_cannon fan fluid_can screen led_panel projector camera video_switcher
   converter laptop truss chain_hoist clamp shackle stage_deck stage_leg drape barrier tripod table chair power_distro
   generator battery cable_reel cable_coil cable_ramp network_switch access_point toolbox ladder tape_roll roll
+  column_speaker di_box condenser_mic headset_mic boundary_mic electric_guitar acoustic_guitar bass_guitar violin cello
+  double_bass trumpet grand_piano ptz_camera truss_triangle truss_corner bench lectern
 `.trim().split(/\s+/)
 
 // The outer box of a shape, per axis.
 function extent(shape) {
   if (shape.form === 'wedge') return [[shape.x - shape.sx / 2, shape.x + shape.sx / 2], ...[0, 1].map(axis => [Math.min(...shape.side.map(c => c[axis])), Math.max(...shape.side.map(c => c[axis]))])]
+  if (shape.form === 'plate') {
+    const out = [0, 1].map(axis => [Math.min(...shape.outline.map(c => c[axis])), Math.max(...shape.outline.map(c => c[axis]))])
+    out.splice(shape.flat, 0, [shape.from, shape.to])
+    return out
+  }
   if (shape.form !== 'bar') return [['x', 'sx'], ['y', 'sy'], ['z', 'sz']].map(([at, size]) => [shape[at] - shape[size] / 2, shape[at] + shape[size] / 2])
   const length = Math.hypot(...shape.to.map((v, i) => v - shape.from[i]))
   return shape.to.map((v, i) => {
@@ -30,6 +37,14 @@ function turns(side) {
   })
 }
 
+// What has to be above zero for a shape to be there at all.
+function sidesOf(shape) {
+  if (shape.form === 'wedge') return [shape.sx, ...turns(shape.side)]
+  if (shape.form === 'bar') return [shape.r, shape.r2, Math.hypot(...shape.to.map((v, i) => v - shape.from[i]))]
+  if (shape.form === 'plate') return [shape.to - shape.from, Math.abs(shape.outline.reduce((sum, [a, b], i, all) => sum + a * all[(i + 1) % all.length][1] - b * all[(i + 1) % all.length][0], 0))]
+  return [shape.sx, shape.sy, shape.sz]
+}
+
 describe('base models', () => {
   const keys = [...BASE_MODELS.filter(key => key !== PLAIN_BOX), CASE_FRAME]
   const sizes = [[4, 3, 2], [30, 30, 30], [120, 60, 80], [60, 120, 40], [300, 30, 30], [30, 30, 300], [40, 200, 200]]
@@ -39,7 +54,7 @@ describe('base models', () => {
       const shapes = baseModelShapes(key, { w, d, h })
       expect(shapes.length).toBeGreaterThan(0)
       for (const shape of shapes) {
-        const sides = shape.form === 'wedge' ? [shape.sx, ...turns(shape.side)] : shape.form === 'bar' ? [shape.r, shape.r2, Math.hypot(...shape.to.map((v, i) => v - shape.from[i]))] : [shape.sx, shape.sy, shape.sz]
+        const sides = sidesOf(shape)
         expect(sides.every(side => side > 0), `${key} ${w}x${d}x${h} ${JSON.stringify(shape)}`).toBe(true)
         extent(shape).forEach(([lo, hi], axis) => {
           const [min, max] = [[-w / 2, w / 2], [-d / 2, d / 2], [0, h]][axis]

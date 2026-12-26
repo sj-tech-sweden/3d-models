@@ -64,3 +64,53 @@ export function flatRound(w, d, h) {
   const at = t => [0, 0, h / 2].map((v, axis) => (axis === flat ? v + (t - 0.5) * size[flat] : v))
   return { r, disc: (from, to, share, color, finish, end = share) => bar(at(from), at(to), r * share, color, finish, r * end) }
 }
+
+// A flat piece cut along an outline, for what isn't square: the body of a guitar or the lid of a
+// piano. `flat` is the axis it is thin along, `outline` its corners along the two other axes (in the
+// order x, y, z), and from and to are where it starts and ends along `flat`.
+export const plate = (flat, outline, from, to, color, finish = 'plain') => ({ form: 'plate', flat, outline, from, to, color, finish })
+
+// A round outline through the given corners, moved and stretched to reach exactly from `low` to `high`.
+export function smooth(corners, low, high, steps = 4) {
+  const n = corners.length
+  const points = corners.flatMap((p1, i) => {
+    const [p0, p2, p3] = [corners[(i + n - 1) % n], corners[(i + 1) % n], corners[(i + 2) % n]]
+    return Array.from({ length: steps }, (_, s) => {
+      const t = s / steps
+      return [0, 1].map(a => 0.5 * (2 * p1[a] + (p2[a] - p0[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t * t + (3 * p1[a] - p0[a] - 3 * p2[a] + p3[a]) * t ** 3))
+    })
+  })
+  const reach = [0, 1].map(a => [Math.min(...points.map(p => p[a])), Math.max(...points.map(p => p[a]))])
+  return points.map(p => p.map((v, a) => low[a] + ((v - reach[a][0]) / (reach[a][1] - reach[a][0])) * (high[a] - low[a])))
+}
+
+// The whole outline of something with two equal sides, from its right half (from the bottom to the top).
+export const mirrored = half => [...half, ...half.filter(([x]) => x > 0).reverse().map(([x, z]) => [-x, z])]
+
+// Something long that stands when its height is its longest side, and otherwise lies on its back.
+// `build` gets the size it has when it stands, and whether it does. Not for wedges.
+export function standOrLie(w, d, h, build) {
+  const size = [w, d, h]
+  if (h >= Math.max(w, d)) return build(w, d, h, true)
+  const along = w > d ? 0 : 1
+  const length = size[along]
+  const to = [1 - along, 2, along] // where its own width, depth and height go
+  const move = [0, h / 2, -length / 2]
+  const point = (p) => {
+    const out = [0, 0, 0]
+    p.forEach((v, axis) => { out[to[axis]] = v + move[axis] })
+    return out
+  }
+  return build(size[1 - along], h, length, false).map((shape) => {
+    if (shape.form === 'bar') return { ...shape, from: point(shape.from), to: point(shape.to) }
+    if (shape.form === 'plate') {
+      const [a, b] = [0, 1, 2].filter(axis => axis !== shape.flat)
+      const outline = shape.outline.map(([u, v]) => (to[a] < to[b] ? [u + move[a], v + move[b]] : [v + move[b], u + move[a]]))
+      return { ...shape, flat: to[shape.flat], outline, from: shape.from + move[shape.flat], to: shape.to + move[shape.flat] }
+    }
+    const [x, y, z] = point([shape.x, shape.y, shape.z])
+    const sides = [0, 0, 0]
+    ;[shape.sx, shape.sy, shape.sz].forEach((v, axis) => { sides[to[axis]] = v })
+    return { ...shape, x, y, z, sx: sides[0], sy: sides[1], sz: sides[2] }
+  })
+}

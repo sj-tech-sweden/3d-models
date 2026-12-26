@@ -125,76 +125,6 @@ function headphones(w, d, h) {
   ]
 }
 
-function keyboard(w, d, h) {
-  const deck = h * 0.7
-  const white = clamp(Math.round(w / 2.4), 14, 52)
-  const step = (w * 0.94) / white
-  const out = [
-    box(0, 0, deck / 2, w, d, deck, CABINET),
-    box(0, -d * 0.26, (deck + h * 0.96) / 2, w, d * 0.46, h * 0.96 - deck, '#34373c'),
-    box(0, d * 0.22, deck + h * 0.05, w * 0.94, d * 0.46, h * 0.1, '#e9edf2'),
-    box(0, -d * 0.3, h * 0.97, w * 0.16, d * 0.2, h * 0.02, TOUCH, 'screen'),
-    ...[-0.4, -0.34, -0.28, -0.22, 0.16, 0.22, 0.28].map(x => bar([x * w, -d * 0.3, h * 0.95], [x * w, -d * 0.3, h], Math.min(w * 0.012, d * 0.06), METAL, 'metal')),
-  ]
-  for (let i = 1; i < white; i += 1) {
-    const x = -w * 0.47 + step * i
-    out.push(box(x, d * 0.22, deck + h * 0.101, step * 0.08, d * 0.46, h * 0.006, '#6a6e74'))
-    if (![0, 3].includes(i % 7)) out.push(box(x, d * 0.13, deck + h * 0.15, step * 0.55, d * 0.28, h * 0.12, DARK))
-  }
-  return out
-}
-
-function guitarAmp(w, d, h) {
-  const top = h * 0.95
-  const skin = clamp(d / 30, 0.2, 1.5)
-  const corner = Math.min(w, d, h) * 0.09
-  const knobs = [-0.36, -0.26, -0.16, -0.06, 0.04, 0.14, 0.24]
-  return [
-    box(0, -skin, top / 2, w * 0.99, d - 2 * skin, top * 0.99, CABINET),
-    box(0, d / 2 - 1.5 * skin, top * 0.4, w * 0.9, skin, top * 0.7, '#6f6a5c', 'grille'),
-    box(0, d / 2 - 1.5 * skin, top * 0.86, w * 0.9, skin, top * 0.14, '#c9b27a', 'metal'),
-    ...knobs.map(x => bar([x * w, d / 2 - skin, top * 0.86], [x * w, d / 2, top * 0.86], Math.min(w * 0.03, top * 0.045), DARK)),
-    box(w * 0.36, d / 2 - 0.7 * skin, top * 0.86, w * 0.03, skin * 0.8, top * 0.05, '#e0564a', 'screen'),
-    ...[-1, 1].flatMap(sx => [-1, 1].flatMap(sy => [corner / 2, top - corner / 2].map(z => ball(sx * (w - corner) / 2, sy * (d - corner) / 2, z, corner, corner, corner, METAL, 'metal')))),
-    ...[-1, 1].map(side => box(side * w * 0.15, 0, (top + h) / 2, w * 0.03, d * 0.1, h - top, METAL, 'metal')),
-    box(0, 0, h * 0.99, w * 0.33, d * 0.1, h * 0.02, DARK),
-  ]
-}
-
-// Seen from the audience: the bass drum in front, and the stool behind it.
-function drumKit(w, d, h) {
-  const size = Math.min(w, d)
-  const tube = Math.min(size, h) * 0.008
-  const drum = (x, y, z0, z1, r) => [
-    bar([x * w, y * d, z0 * h], [x * w, y * d, z1 * h], r * size, '#a33a33'),
-    ...[z0, z1].map(z => bar([x * w, y * d, (z - 0.012) * h], [x * w, y * d, (z + 0.012) * h], r * size * 1.04, METAL, 'metal')),
-    bar([x * w, y * d, (z1 + 0.012) * h], [x * w, y * d, (z1 + 0.018) * h], r * size * 0.97, '#e9edf2'),
-  ]
-  const cymbal = (x, y, z, r) => [
-    bar([x * w, y * d, 0], [x * w, y * d, (z + 0.03) * h], tube, METAL, 'metal'),
-    bar([x * w, y * d, z * h], [x * w, y * d, (z + 0.02) * h], r * size, '#c9a23a', 'metal', r * size * 0.2),
-    ...[90, 210, 330].map(angle => bar([x * w + Math.cos(angle * Math.PI / 180) * size * 0.08, y * d + Math.sin(angle * Math.PI / 180) * size * 0.08, tube], [x * w, y * d, h * 0.14], tube, METAL, 'metal')),
-  ]
-  const kick = Math.min(w * 0.17, h * 0.24)
-  const across = (from, to, r, color, finish) => bar([0, from * d, kick], [0, to * d, kick], r * kick, color, finish)
-  return [
-    across(-0.02, 0.4, 0.95, '#a33a33'),
-    ...[-0.02, 0.4].map(y => across(y - 0.015, y + 0.015, 1, METAL, 'metal')),
-    across(0.415, 0.42, 0.93, '#e9edf2'),
-    across(0.42, 0.425, 0.3, DARK),
-    ...[-0.12, 0.12].flatMap(x => drum(x, 0.08, 0.55, 0.7, 0.1)),
-    bar([0, d * 0.08, 2 * kick * 0.95], [0, d * 0.08, h * 0.62], tube * 2, METAL, 'metal'),
-    bar([-w * 0.12, d * 0.08, h * 0.6], [w * 0.12, d * 0.08, h * 0.6], tube * 1.5, METAL, 'metal'),
-    ...drum(0.3, -0.16, 0.16, 0.46, 0.13),
-    ...[60, 180, 300].map(angle => [w * 0.3 + Math.cos(angle * Math.PI / 180) * size * 0.13, -d * 0.16 + Math.sin(angle * Math.PI / 180) * size * 0.13]).map(([x, y]) => bar([x, y, 0], [x, y, h * 0.3], tube, METAL, 'metal')),
-    ...drum(-0.26, -0.18, 0.4, 0.5, 0.11),
-    bar([-w * 0.26, -d * 0.18, 0], [-w * 0.26, -d * 0.18, h * 0.4], tube * 2, METAL, 'metal'),
-    ...cymbal(-0.34, 0.12, 0.9, 0.14), ...cymbal(0.34, 0.12, 0.95, 0.15), ...cymbal(-0.38, -0.3, 0.62, 0.11),
-    bar([0, -d * 0.38, 0], [0, -d * 0.38, h * 0.36], tube * 2.5, METAL, 'metal'),
-    bar([0, -d * 0.38, h * 0.36], [0, -d * 0.38, h * 0.42], size * 0.1, DARK),
-  ]
-}
-
 function twoWayRadio(w, d, h) {
   const body = h * 0.62
   const r = Math.min(w * 0.12, d * 0.3)
@@ -276,8 +206,95 @@ function micStand(w, d, h) {
   ]
 }
 
+// A slim cabinet with a row of small drivers. With room for it at the floor it stands on its subwoofer.
+function columnSpeaker(w, d, h) {
+  const onSub = Math.min(w, d) > h * 0.16
+  const sub = onSub ? h * 0.24 : 0
+  const [cw, cd] = onSub ? [Math.min(w * 0.4, h * 0.07), Math.min(d * 0.4, h * 0.08)] : [w, d]
+  const low = onSub ? h * 0.42 : 0
+  const tall = h - low
+  const skin = clamp(cd / 20, 0.05, 0.8)
+  const drivers = 8
+  const r = Math.min(cw * 0.4, (tall / drivers) * 0.38)
+  return [
+    ...(onSub ? [...speaker(w, d, sub), bar([0, 0, sub], [0, 0, low], Math.min(cw, cd) * 0.32, DARK)] : []),
+    box(0, -skin, low + tall / 2, cw, cd - 2 * skin, tall, CABINET),
+    box(0, cd / 2 - skin * 1.5, low + tall / 2, cw * 0.9, skin, tall * 0.97, '#4a4d52', 'grille'),
+    ...Array.from({ length: drivers }, (_, i) => bar([0, cd / 2 - skin, low + (tall * (i + 0.5)) / drivers], [0, cd / 2 - skin * 0.5, low + (tall * (i + 0.5)) / drivers], r, '#34373c', 'plain', r * 0.9)),
+    box(0, cd / 2 - skin * 0.5, low + tall * 0.02, cw * 0.4, skin, tall * 0.01, METAL, 'metal'),
+  ]
+}
+
+// A steel box with rubber ends: jacks and a button towards the front, and the XLR at the back.
+function diBox(w, d, h) {
+  const r = Math.min(w * 0.13, h * 0.27)
+  const z = h * 0.5
+  const jack = x => [
+    bar([x * w, d * 0.43, z], [x * w, d * 0.48, z], r, METAL, 'metal'),
+    bar([x * w, d * 0.47, z], [x * w, d * 0.49, z], r * 0.6, DARK),
+  ]
+  return [
+    box(0, 0, z, w * 0.94, d * 0.88, h * 0.9, '#2f6b4f', 'metal'),
+    ...[-1, 1].map(end => box(0, end * d * 0.47, h * 0.96, w * 0.96, d * 0.06, h * 0.08, DARK)),
+    ...[-1, 1].map(end => box(0, end * d * 0.47, h * 0.04, w * 0.96, d * 0.06, h * 0.08, DARK)),
+    ...[-1, 1].map(side => box(side * w * 0.485, 0, z, w * 0.03, d, h, DARK)),
+    ...jack(-0.28), ...jack(0.05),
+    box(w * 0.32, d * 0.45, z, w * 0.09, d * 0.03, h * 0.2, '#d5d9de'),
+    bar([0, -d * 0.43, z], [0, -d * 0.48, z], Math.min(w * 0.2, h * 0.36), METAL, 'metal'),
+    bar([0, -d * 0.48, z], [0, -d * 0.495, z], Math.min(w * 0.15, h * 0.28), DARK),
+    box(0, d * 0.05, h * 0.955, w * 0.6, d * 0.45, h * 0.01, '#e9edf2'),
+  ]
+}
+
+// A large studio microphone in the ring that holds it, from the cable end to the grille.
+function condenserMic(w, d, h) {
+  const { part, round } = lengthwise(w, d, h)
+  return [
+    part(0, 0.07, 0.4, 0.4, METAL, 'metal'),
+    part(0.07, 0.12, 0.55, 0.82, '#8b9097', 'metal'),
+    part(0.12, 0.56, 0.82, 0.82, '#8b9097', 'metal'),
+    part(0.26, 0.3, 0.98, 0.98, DARK),
+    part(0.42, 0.46, 0.98, 0.98, DARK),
+    part(0.56, 0.6, 0.9, 0.9, METAL, 'metal'),
+    part(0.6, 0.9, 0.84, 0.84, '#a4a9af', 'grille'),
+    round(0.8, 1, '#a4a9af', 'grille'),
+  ]
+}
+
+// Worn on the head: a band behind the neck, a hook over each ear and the microphone at the mouth.
+function headsetMic(w, d, h) {
+  const r = Math.min(w, d, h) * 0.045
+  const side = w / 2 - r
+  const ear = [-d * 0.08, h * 0.62]
+  return [
+    ...arc(2, [0, ear[0], h * 0.3], [side, d * 0.42 - r], r, '#34373c', { from: 180, to: 360, pieces: 14 }),
+    ...[-1, 1].flatMap(sx => [
+      bar([sx * side, ear[0], h * 0.3], [sx * side, ear[0], ear[1]], r, '#34373c'),
+      ...arc(0, [sx * side, ear[0] + d * 0.08, ear[1]], [d * 0.08, h * 0.38 - r], r, '#34373c', { from: 180, to: 0, pieces: 8 }),
+    ]),
+    bar([side, ear[0] + d * 0.16, ear[1]], [side, d * 0.12, h * 0.34], r * 0.8, '#34373c'),
+    bar([side, d * 0.12, h * 0.34], [w * 0.2, d * 0.44, h * 0.16], r * 0.7, '#34373c'),
+    ball(w * 0.18, d * 0.45, h * 0.16, r * 3, Math.min(r * 3, d * 0.1), r * 3, DARK, 'grille'),
+  ]
+}
+
+// A flat microphone that lies on the floor or a table, with its grille towards the front.
+function boundaryMic(w, d, h) {
+  const plate = h * 0.2
+  const lay = slope([d * 0.36, plate], [-d * 0.1, h * 0.94])
+  const thin = Math.min(d * 0.03, h * 0.08)
+  return [
+    box(0, 0, plate / 2, w, d, plate, CABINET),
+    wedge(0, w * 0.86, [[-d * 0.36, plate], [d * 0.36, plate], [-d * 0.1, h * 0.9], [-d * 0.36, h * 0.9]], '#34373c'),
+    ...[0.2, 0.36, 0.52, 0.68, 0.84].map(at => lay(0, w * 0.7, at, at + 0.09, 0, thin, '#8b9097', 'metal')),
+    bar([0, -d / 2, h * 0.5], [0, -d * 0.36, h * 0.5], Math.min(w * 0.08, h * 0.3), DARK),
+    box(w * 0.34, -d * 0.24, h * 0.92, w * 0.05, d * 0.05, h * 0.04, '#58b36b', 'screen'),
+  ]
+}
+
 export const sound = {
   speaker, subwoofer, line_array: lineArray, stage_monitor: stageMonitor, mixer, dj_controller: djController,
   stage_box: stageBox, microphone, mic_stand: micStand, wireless_receiver: wirelessReceiver, audio_interface: audioInterface,
-  headphones, two_way_radio: twoWayRadio, keyboard, guitar_amp: guitarAmp, drum_kit: drumKit,
+  headphones, two_way_radio: twoWayRadio,
+  column_speaker: columnSpeaker, di_box: diBox, condenser_mic: condenserMic, headset_mic: headsetMic, boundary_mic: boundaryMic,
 }

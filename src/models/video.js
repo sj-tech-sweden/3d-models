@@ -1,4 +1,4 @@
-import { METAL, DARK, CABINET, LENS, TOUCH, clamp, box, bar, wedge, slope } from '../parts.js'
+import { METAL, DARK, CABINET, LENS, TOUCH, clamp, box, ball, bar, wedge, slope } from '../parts.js'
 
 function screen(w, d, h) {
   const thick = Math.min(d, w * 0.08)
@@ -92,6 +92,29 @@ function camera(w, d, h) {
   ]
 }
 
+// A camera that turns by remote control: a head in a fork on a round foot.
+function ptzCamera(w, d, h) {
+  const r = Math.min(w, d) / 2
+  const z = h * 0.64
+  const head = Math.min(h * 0.72, w * 0.72, d * 0.86) / 2
+  const inner = Math.min(w * 0.36, head * 1.05)
+  const tube = (from, to, size, color, finish, end = size) => bar([0, from * head, z], [0, to * head, z], size * head, color, finish, end * head)
+  return [
+    bar([0, 0, 0], [0, 0, h * 0.16], r * 0.94, '#34373c', 'plain', r * 0.88),
+    bar([0, 0, h * 0.16], [0, 0, h * 0.22], r * 0.8, DARK),
+    box(0, 0, h * 0.25, w * 0.94, r * 0.9, h * 0.06, '#3a3d42'),
+    ...[-1, 1].flatMap(side => [
+      box(side * w * 0.43, 0, h * 0.45, w * 0.1, r * 0.8, h * 0.42, '#3a3d42'),
+      bar([side * w * 0.36, 0, z], [side * w * 0.48, 0, z], Math.min(r * 0.4, h * 0.2), '#3a3d42'),
+    ]),
+    ball(0, 0, z, inner * 2, head * 2, head * 2, '#34373c'),
+    tube(0.5, 0.94, 0.62, CABINET),
+    tube(0.94, 1.02, 0.6, METAL, 'metal'),
+    tube(1.02, 1.05, 0.5, LENS, 'screen'),
+    box(0, r * 0.91, h * 0.08, w * 0.06, r * 0.06, h * 0.03, '#e0564a', 'screen'),
+  ]
+}
+
 // One cabinet of an LED wall: square modules with a picture on them, and a frame behind.
 function ledPanel(w, d, h) {
   const skin = clamp(d * 0.25, 0.2, 2)
@@ -136,4 +159,4 @@ function laptop(w, d, h) {
   return out
 }
 
-export const video = { screen, led_panel: ledPanel, projector, camera, video_switcher: videoSwitcher, converter, laptop }
+export const video = { screen, led_panel: ledPanel, projector, camera, ptz_camera: ptzCamera, video_switcher: videoSwitcher, converter, laptop }
