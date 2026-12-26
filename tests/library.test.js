@@ -102,6 +102,26 @@ describe('built-in models', () => {
     }
   })
 
+  // The volume that a closed surface holds is above zero only when its faces look outwards. The piano,
+  // the guitar and a guitar on its back have plates that are thin along each of the axes.
+  it('look outwards, also when they are cut along an outline', () => {
+    const { models } = library()
+    for (const [base, sx, sy, sz] of [['grand_piano', 150, 170, 102], ['electric_guitar', 45, 40, 105], ['electric_guitar', 105, 35, 8], ['electric_guitar', 35, 105, 8]]) {
+      const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]
+      let volume = 0
+      models.objectFor({ base, sx, sy, sz }).traverse(({ geometry }) => {
+        if (!geometry) return
+        const { position } = geometry.attributes
+        const { array } = geometry.index
+        for (let i = 0; i < array.length; i += 3) {
+          ;[a, b, c].forEach((corner, at) => corner.fromBufferAttribute(position, array[i + at]))
+          volume += a.dot(b.clone().cross(c)) / 6
+        }
+      })
+      expect(volume, `${base} ${sx}x${sy}x${sz}`).toBeGreaterThan(sx * sy * sz * 0.01)
+    }
+  })
+
   it('are built once for each size and shared', () => {
     const { models } = library()
     const [one, two] = [speaker, { ...speaker, sx: 60.000000000000004 }].map(part => models.objectFor(part).children[0])

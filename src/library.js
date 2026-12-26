@@ -91,6 +91,22 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     return geometry
   }
 
+  // An outline with a thickness. The outline is turned so that its axes keep their directions, or
+  // its faces would look inwards.
+  function plateGeometry({ flat, outline, from, to, finish }) {
+    const corners = outline.map(([a, b]) => new THREE.Vector2(flat === 0 ? -a : a, flat === 2 ? -b : b))
+    const geometry = new THREE.ExtrudeGeometry(new THREE.Shape(corners), { depth: to - from, bevelEnabled: false })
+    geometry.translate(0, 0, from)
+    if (flat === 0) geometry.rotateY(Math.PI / 2)
+    if (flat === 2) geometry.rotateX(-Math.PI / 2)
+    geometry.clearGroups()
+    // the other shapes have an index, and only alike geometries can be merged
+    geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i))
+    const tile = TEXTURE_TILE_CM[FINISH[finish]?.texture]
+    if (tile) geometry.attributes.uv.array.forEach((value, i, all) => { all[i] = value / tile })
+    return geometry
+  }
+
   function shapeGeometry(shape) {
     let geometry
     if (shape.form === 'box') {
@@ -105,6 +121,8 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
       geometry.translate(shape.x, shape.z, shape.y)
     } else if (shape.form === 'wedge') {
       geometry = wedgeGeometry(shape)
+    } else if (shape.form === 'plate') {
+      geometry = plateGeometry(shape)
     } else {
       const from = new THREE.Vector3(shape.from[0], shape.from[2], shape.from[1])
       const to = new THREE.Vector3(shape.to[0], shape.to[2], shape.to[1])
