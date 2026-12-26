@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/sj-tech-sweden/3d-models/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Features
+
+* hold the names of the models and which plan items they are for ([#6](https://github.com/sj-tech-sweden/3d-models/issues/6)) ([b773c4c](https://github.com/sj-tech-sweden/3d-models/commit/b773c4c130a18e45668e1028f2292221a1ec8c12))
+
 ## [0.3.0](https://github.com/sj-tech-sweden/3d-models/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
