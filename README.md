@@ -14,6 +14,8 @@ npm install @sj-tech-sweden/3d-models three
 | --- | --- |
 | `@sj-tech-sweden/3d-models` | The models: their names, groups, usual sizes and shapes. Doesn't need three.js |
 | `@sj-tech-sweden/3d-models/library` | Turns the models and uploaded `.glb` files into three.js meshes |
+| `@sj-tech-sweden/3d-models/names` | The names of the models and groups in English and Swedish: `modelName('grand_piano', 'sv')` |
+| `@sj-tech-sweden/3d-models/items` | Which model and height a thing on a stage plan gets: `modelOfItem('drum_kit')` |
 | `@sj-tech-sweden/3d-models/textures` | Paints the surfaces of laminate, metal and grille |
 
 Run `npm run demo` to see every model.
@@ -48,20 +50,22 @@ if (speaker) scene.add(speaker) // null means: draw a box
 - Call `library.dispose()` and `textures.dispose()` when the view closes. Don't dispose of the meshes yourself: they are
   shared, and have `userData.shared`.
 
-The names shown to users, their translations and the rules for which product gets which model belong in the apps.
+An app takes a new version without any change of its own: it lists `BASE_MODELS`, and gets the names and the plan's models
+from here. The rules for which product gets which model belong in the apps.
 
 ## Add a model
 
 1. Write a function in the file of its group in `src/models/`, and add it to the list at the bottom of the file. It gets
    the width, depth and height, and gives a list of shapes from `src/parts.js`. The top of `src/index.js` explains the
    coordinates.
-2. Give it a usual size in `TYPICAL_CM` in `src/index.js`, and add its name to `RELEASED` in `tests/models.test.js`.
-3. Look at it in `npm run demo`, also in odd sizes.
-4. Run `npm run check` and `npm run check:browser`. The first time, run `npx playwright install chromium`.
-5. After the release, add its name in English and Swedish in Stockwire Rental (`inventory.models.base_<name>`).
+2. Give it a usual size in `src/sizes.js` and a name in English and Swedish in `src/names.js`, and add its key to
+   `RELEASED` in `tests/models.test.js`.
+3. If it is something on a stage plan, choose it in `src/items.js`.
+4. Look at it in `npm run demo`, also in odd sizes.
+5. Run `npm run check` and `npm run check:browser`. The first time, run `npx playwright install chromium`.
 
-An app that has an older version of this package draws a box for a model it doesn't know. So update Stagewire
-together with Stockwire Rental.
+After the release, Renovate opens a pull request in both apps. Merge both: an app with an older version draws a box for a
+model it doesn't know.
 
 ## Release
 
