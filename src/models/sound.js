@@ -1,4 +1,4 @@
-import { METAL, DARK, CABINET, TOUCH, clamp, box, ball, bar, wedge, slope, lengthwise, arc, plate } from '../parts.js'
+import { METAL, DARK, CABINET, TOUCH, clamp, box, ball, bar, wedge, slope, lengthwise, arc, plate, shift } from '../parts.js'
 import { rackUnit } from './cases.js'
 import { microphones } from './microphones.js'
 import { speakerPole } from './rigging.js'
@@ -86,8 +86,9 @@ function microphone(w, d, h) {
   ]
 }
 
-// A half rack receiver with its two antennas up.
+// A half rack receiver, with its two antennas up when the height has room for them.
 function wirelessReceiver(w, d, h) {
+  if (h <= d * 0.6) return rackUnit(w, d, h)
   const r = Math.min(w, d, h) * 0.02
   return [
     ...rackUnit(w, d, h * 0.45),
@@ -223,21 +224,24 @@ function straightMicStand(w, d, h, legs) {
   return [...parts, bar([0, 0, h * 0.95], [0, 0, h], pole * 1.3, DARK, 'plain', pole * 0.9)]
 }
 
-// With a boom that points forward and up, and a weight at its short end.
+// With a boom that points forward and up, and a weight at its short end. The pole is behind the middle,
+// so that the foot and the boom together are as deep as the stand is.
 function boomMicStand(w, d, h, legs) {
   const joint = h * 0.76
   const { pole, parts } = micStandPole(w, d, h, legs, joint)
   const thin = pole * 0.7
+  const r = Math.min(w, d) / 2
+  const y = r - d / 2
   const tip = [d / 2 - thin * 2, h - thin * 2]
-  const back = Math.min(d / 2 - pole * 2, (d / 2) * 0.5)
-  const rise = (tip[1] - joint) / tip[0]
-  const at = y => [0, y, joint + y * rise]
+  const front = tip[0] - y
+  const back = Math.min(r - pole * 2, front * 0.5)
+  const at = reach => [0, y + reach, joint + (reach / front) * (tip[1] - joint)]
   return [
-    ...parts,
-    bar([0, -pole * 1.6, joint], [0, pole * 1.6, joint], pole * 2, DARK),
-    bar(at(-back), [0, ...tip], thin, CABINET),
+    ...shift(parts, [0, y, 0]),
+    bar([0, y - pole * 1.6, joint], [0, y + pole * 1.6, joint], pole * 2, DARK),
+    bar(at(-back), at(front), thin, CABINET),
     bar(at(-back), at(-back * 0.7), pole * 1.6, DARK),
-    bar(at(tip[0] * 0.93), [0, ...tip], thin * 1.6, DARK),
+    bar(at(front * 0.93), at(front), thin * 1.6, DARK),
   ]
 }
 
@@ -391,14 +395,16 @@ function behringerDi100(w, d, h) {
 }
 
 // Worn on the belt: a transmitter for a headset or a guitar, or a receiver for in-ear monitors.
+// Makers give the size without the antenna, so it is only drawn when the height has room for it.
 function bodypack(w, d, h) {
-  const body = h * 0.62
+  const antenna = h > w * 1.9
+  const body = h * (antenna ? 0.62 : 0.95)
   const r = Math.min(w * 0.07, d * 0.18)
   return [
     box(0, d * 0.08, body / 2, w, d * 0.78, body, '#2b2d31'),
     box(0, d * 0.475, body * 0.68, w * 0.62, d * 0.03, body * 0.3, TOUCH, 'screen'),
     box(0, d * 0.475, body * 0.24, w * 0.8, d * 0.02, body * 0.03, '#6a6e74'),
-    bar([-w * 0.3, d * 0.08, body], [-w * 0.3, d * 0.08, h], r, DARK, 'plain', r * 0.7),
+    ...(antenna ? [bar([-w * 0.3, d * 0.08, body], [-w * 0.3, d * 0.08, h], r, DARK, 'plain', r * 0.7)] : [bar([-w * 0.3, d * 0.08, body], [-w * 0.3, d * 0.08, h], r * 1.3, DARK)]),
     bar([w * 0.05, d * 0.08, body], [w * 0.05, d * 0.08, body + h * 0.05], r * 1.5, METAL, 'metal'),
     ball(w * 0.32, d * 0.08, body, r * 1.6, r * 1.6, h * 0.03, '#58b36b', 'screen'),
     box(0, -d * 0.45, body * 0.55, w * 0.4, d * 0.1, body * 0.6, METAL, 'metal'), // belt clip
