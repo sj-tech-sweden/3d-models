@@ -1,0 +1,202 @@
+import { METAL, DARK, clamp, box, ball, bar, lengthwise, arc } from '../parts.js'
+
+// Box truss along its longest side: four chords and a zigzag of braces on each face.
+function truss(w, d, h) {
+  const size = [w, d, h]
+  const along = size.indexOf(Math.max(...size))
+  const [a, b] = [0, 1, 2].filter(axis => axis !== along)
+  const r = Math.min(size[a], size[b]) * 0.085
+  const reach = [size[a] / 2 - r, size[b] / 2 - r]
+  const length = size[along]
+  const point = (t, u, v) => {
+    const p = [0, 0, 0]
+    p[along] = t
+    p[a] = u * reach[0]
+    p[b] = v * reach[1]
+    return [p[0], p[1], p[2] + h / 2]
+  }
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+  const out = corners.map(([u, v]) => bar(point(-length / 2, u, v), point(length / 2, u, v), r, METAL, 'metal'))
+  const bays = clamp(Math.round(length / Math.max(size[a], size[b])), 1, 8)
+  const end = length / 2 - r
+  const stepLength = (2 * end) / bays
+  corners.forEach((from, i) => {
+    const to = corners[(i + 1) % 4]
+    for (const t of [-end, end]) out.push(bar(point(t, ...from), point(t, ...to), r * 0.5, METAL, 'metal'))
+    for (let bay = 0; bay < bays; bay += 1) {
+      const [p, q] = bay % 2 ? [to, from] : [from, to]
+      out.push(bar(point(-end + bay * stepLength, ...p), point(-end + (bay + 1) * stepLength, ...q), r * 0.45, METAL, 'metal'))
+    }
+  })
+  return out
+}
+
+// A stage deck: plywood in an aluminium frame, on legs when it is higher than a deck is thick.
+function stageDeck(w, d, h) {
+  const frame = Math.min(h, clamp(Math.min(w, d) * 0.1, 0.5, 9))
+  const top = frame * 0.2
+  const rail = Math.min(w, d) * 0.04
+  const legs = h - frame
+  const out = [
+    box(0, 0, h - top / 2, w - rail, d - rail, top, '#6f5a45', 'laminate'),
+    ...[-1, 1].map(side => box(0, side * (d - rail) / 2, h - frame / 2, w, rail, frame, METAL, 'metal')),
+    ...[-1, 1].map(side => box(side * (w - rail) / 2, 0, h - frame / 2, rail, d, frame, METAL, 'metal')),
+    ...[-0.25, 0, 0.25].map(at => box(at * w, 0, h - frame * 0.6, rail * 0.6, d - rail, frame * 0.6, METAL, 'metal')),
+  ]
+  if (legs > frame * 0.5) {
+    const r = Math.min(rail * 0.7, 3)
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) out.push(bar([sx * (w / 2 - rail - r), sy * (d / 2 - rail - r), 0], [sx * (w / 2 - rail - r), sy * (d / 2 - rail - r), h - top], r, METAL, 'metal'))
+  }
+  return out
+}
+
+function barrier(w, d, h) {
+  const r = Math.min(w * 0.03, h * 0.03, d * 0.4, 2.2)
+  const x = w / 2 - r
+  const low = h * 0.14
+  const out = [
+    bar([-w / 2, 0, h - r], [w / 2, 0, h - r], r, METAL, 'metal'),
+    bar([-w / 2, 0, low], [w / 2, 0, low], r, METAL, 'metal'),
+  ]
+  for (const side of [-1, 1]) out.push(bar([side * x, 0, r], [side * x, 0, h - r], r, METAL, 'metal'))
+  for (const side of [-1, 1]) out.push(bar([side * w * 0.36, -d / 2, r], [side * w * 0.36, d / 2, r], r, METAL, 'metal'), bar([side * w * 0.36, 0, r], [side * w * 0.36, 0, low], r, METAL, 'metal'))
+  const count = clamp(Math.round(w / 12), 3, 20)
+  for (let i = 1; i < count; i += 1) out.push(bar([-x + (2 * x * i) / count, 0, low], [-x + (2 * x * i) / count, 0, h - r], r * 0.45, METAL, 'metal'))
+  return out
+}
+
+function chainHoist(w, d, h) {
+  const r = Math.min(d * 0.42, h * 0.2)
+  const z = h * 0.62
+  const link = Math.min(w, d) * 0.02
+  const hook = (from, to) => [
+    bar([0, 0, from], [0, 0, to], link * 2.5, METAL, 'metal'),
+    ball(0, 0, (from + to) / 2, link * 9, link * 5, Math.abs(to - from) * 0.5, '#d9822b'),
+  ]
+  return [
+    bar([-w * 0.5, 0, z], [-w * 0.44, 0, z], r * 0.8, DARK, 'plain', r * 0.95),
+    bar([-w * 0.44, 0, z], [-w * 0.08, 0, z], r * 0.95, '#d9a21b'),
+    ...[-0.38, -0.3, -0.22, -0.14].map(at => bar([at * w, 0, z], [(at + 0.02) * w, 0, z], r, '#b98a14')), // cooling fins
+    box(w * 0.05, 0, z, w * 0.26, r * 2, r * 2, '#3a3d42'),
+    bar([w * 0.18, 0, z], [w * 0.5, 0, z], r * 0.8, '#d9a21b'),
+    ...hook(z + r, h),
+    ...[-0.03, 0.03].map(at => bar([at * w, 0, h * 0.12], [at * w, 0, z - r * 0.9], link, METAL, 'metal')),
+    ...hook(0, h * 0.14),
+    bar([w * 0.24, 0, h * 0.14], [w * 0.24, 0, z - r * 0.7], Math.min(w * 0.12, d * 0.3), DARK, 'plain', Math.min(w * 0.16, d * 0.4)), // chain bag
+  ]
+}
+
+// Around a tube: two half rings with the bolt that closes them and the one that holds the lamp.
+function pipeClamp(w, d, h) {
+  const r = Math.min(w, h) * 0.06
+  const wide = Math.min(d * 0.5 - r, r * 2)
+  const thick = Math.min(d, w * 0.3)
+  const z = h * 0.64
+  return [
+    ...[-1, 0, 1].flatMap(y => arc(1, [0, y * Math.max(wide, d * 0.05), z], [w * 0.32, h * 0.29], Math.min(r, d * 0.3), METAL, { finish: 'metal' })),
+    box(w * 0.42, 0, z, w * 0.12, thick * 0.9, h * 0.16, METAL, 'metal'),
+    box(-w * 0.42, 0, z, w * 0.12, thick * 0.9, h * 0.16, METAL, 'metal'),
+    bar([w * 0.42, 0, h * 0.42], [w * 0.42, 0, h * 0.82], Math.min(w * 0.03, thick * 0.3), DARK),
+    box(w * 0.42, 0, h * 0.84, w * 0.14, thick * 0.3, h * 0.08, DARK),
+    box(0, 0, h * 0.26, w * 0.3, thick, h * 0.12, METAL, 'metal'),
+    bar([0, 0, 0], [0, 0, h * 0.24], Math.min(w * 0.05, thick * 0.4), '#8b9097', 'metal'),
+    bar([0, 0, h * 0.05], [0, 0, h * 0.11], Math.min(w * 0.11, d * 0.5), DARK),
+  ]
+}
+
+function shackle(w, d, h) {
+  const r = Math.min(w * 0.08, d * 0.35, h * 0.08)
+  const pin = h * 0.02 + Math.min(d * 0.5, h * 0.14, w * 0.14)
+  const eye = pin - h * 0.02
+  const legs = w * 0.3
+  const middle = h * 0.58
+  return [
+    ...arc(1, [0, 0, middle], [w * 0.4, h * 0.42 - r], r, METAL, { from: -35, to: 215, pieces: 14, finish: 'metal' }),
+    ...[-1, 1].flatMap(side => [
+      bar([side * w * 0.4 * Math.cos(35 * Math.PI / 180), 0, middle - (h * 0.42 - r) * Math.sin(35 * Math.PI / 180)], [side * legs, 0, pin], r, METAL, 'metal'),
+      bar([side * (legs - w * 0.05), 0, pin], [side * (legs + w * 0.05), 0, pin], eye, METAL, 'metal'),
+    ]),
+    bar([-w * 0.42, 0, pin], [w * 0.42, 0, pin], eye * 0.55, '#d9822b'),
+    bar([w * 0.42, 0, pin], [w * 0.5, 0, pin], eye * 0.9, '#d9822b'),
+  ]
+}
+
+// A leg for a deck, with its foot, or any loose tube.
+function stageLeg(w, d, h) {
+  const { part } = lengthwise(w, d, h)
+  return [
+    part(0, 0.03, 1, 1, DARK),
+    part(0.03, 0.97, 0.8, 0.8, METAL, 'metal'),
+    ...[0.2, 0.8].map(at => part(at, at + 0.03, 0.92, 0.92, '#8b9097', 'metal')),
+    part(0.97, 1, 0.7, 0.7, DARK),
+  ]
+}
+
+function drape(w, d, h) {
+  const pipe = Math.min(w, d, h) * 0.05
+  const folds = clamp(Math.round(w / 12), 6, 26)
+  const step = (w * 0.92) / folds
+  const r = Math.min(step * 0.62, d * 0.22)
+  const cloth = '#7a2633'
+  const out = [
+    ...[-1, 1].flatMap(side => [
+      box(side * w * 0.45, 0, h * 0.01, w * 0.1, d, h * 0.02, DARK),
+      bar([side * (w / 2 - pipe), 0, h * 0.02], [side * (w / 2 - pipe), 0, h], pipe, METAL, 'metal'),
+    ]),
+    bar([-w / 2 + pipe, 0, h - 2 * pipe], [w / 2 - pipe, 0, h - 2 * pipe], pipe, METAL, 'metal'),
+    box(0, 0, h * 0.5, w * 0.92, d * 0.06, h * 0.92, cloth),
+  ]
+  for (let i = 0; i < folds; i += 1) out.push(bar([-w * 0.46 + step * (i + 0.5), 0, h * 0.03], [-w * 0.46 + step * (i + 0.5), 0, h * 0.95], r, i % 2 ? cloth : '#672030', 'plain', r * 0.8))
+  return out
+}
+
+function table(w, d, h) {
+  const top = Math.min(h * 0.08, 4)
+  const r = Math.min(w, d) * 0.02
+  const x = w * 0.42
+  const y = d * 0.4
+  return [
+    box(0, 0, h - top / 2, w, d, top, '#b99c74', 'laminate'),
+    box(0, 0, h - top * 1.2, w * 0.94, d * 0.9, top * 0.4, '#4a4d52'),
+    ...[-1, 1].flatMap(sx => [
+      ...[-1, 1].map(sy => bar([sx * x, sy * y, 0], [sx * x, sy * y, h - top], r, METAL, 'metal')),
+      bar([sx * x, -y, h * 0.2], [sx * x, y, h * 0.2], r * 0.8, METAL, 'metal'),
+      bar([sx * x, 0, h * 0.2], [sx * w * 0.16, 0, h - top * 1.2], r * 0.7, METAL, 'metal'),
+    ]),
+  ]
+}
+
+// It faces the front, so its back is behind.
+function chair(w, d, h) {
+  const r = Math.min(w, d) * 0.03
+  const seat = h * 0.52
+  const x = w * 0.5 - r
+  const y = d * 0.5 - r
+  return [
+    box(0, d * 0.03, seat, w * 0.9, d * 0.9, h * 0.06, '#34506e'),
+    box(0, -d * 0.44, h * 0.8, w * 0.86, d * 0.06, h * 0.34, '#34506e'),
+    ...[-1, 1].flatMap(side => [
+      bar([side * x, -y, 0], [side * x, -y, h], r, METAL, 'metal'),
+      bar([side * x, y, 0], [side * x, y, seat], r, METAL, 'metal'),
+      bar([side * x, -y, seat - h * 0.04], [side * x, y, seat - h * 0.04], r, METAL, 'metal'),
+    ]),
+    bar([-x, -y, h * 0.2], [x, -y, h * 0.2], r * 0.7, METAL, 'metal'),
+    bar([-x, y, h * 0.2], [x, y, h * 0.2], r * 0.7, METAL, 'metal'),
+  ]
+}
+
+export function tripod(w, d, h) {
+  const pole = clamp(Math.min(w, d) * 0.03, 0.3, 2.5)
+  const out = [bar([0, 0, h * 0.12], [0, 0, h], pole, DARK), bar([0, 0, h * 0.4], [0, 0, h * 0.46], pole * 1.7, METAL, 'metal')]
+  for (const angle of [90, 210, 330]) {
+    const x = Math.cos((angle * Math.PI) / 180) * (w / 2 - pole)
+    const y = Math.sin((angle * Math.PI) / 180) * (d / 2 - pole)
+    out.push(bar([x, y, pole], [0, 0, h * 0.42], pole * 0.7, DARK), bar([x * 0.5, y * 0.5, h * 0.21 + pole * 0.5], [0, 0, h * 0.14], pole * 0.5, METAL, 'metal'))
+  }
+  return out
+}
+
+export const stage = {
+  truss, chain_hoist: chainHoist, clamp: pipeClamp, shackle, stage_deck: stageDeck, stage_leg: stageLeg, drape, barrier, tripod,
+  table, chair,
+}

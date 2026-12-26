@@ -1,0 +1,40 @@
+{
+  "name": "@sj-tech-sweden/3d-models",
+  "version": "0.1.0",
+  "description": "Shared 3D models of event equipment for Stockwire Rental and Stagewire, built from simple shapes",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sj-tech-sweden/3d-models.git"
+  },
+  "files": [
+    "src"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./library": "./src/library.js",
+    "./textures": "./src/textures.js"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "check": "npm test && npm run demo:build",
+    "check:browser": "playwright test",
+    "test": "vitest run",
+    "demo": "vite --config demo/vite.config.js",
+    "demo:build": "vite build --config demo/vite.config.js --logLevel warn"
+  },
+  "peerDependencies": {
+    "three": ">=0.188.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@sj-tech-sweden/ui": "^0.11.1",
+    "three": "^0.188.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
