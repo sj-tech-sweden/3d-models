@@ -193,8 +193,7 @@ function stageBox(w, d, h) {
   return out
 }
 
-// The foot of a microphone stand, round or with three legs, and its pole up to `top`. The ones with
-// legs are all black.
+// The foot of a microphone stand, round or with three legs, and its pole up to `top`. All black.
 function micStandPole(w, d, h, legs, top) {
   const r = Math.min(w, d) / 2
   const pole = clamp(r * 0.05, 0.2, 1.1)
@@ -212,7 +211,7 @@ function micStandPole(w, d, h, legs, top) {
       ...(legs ? [bar([0, 0, hub * 0.8], [0, 0, hub * 1.2], pole * 2, DARK)] : []),
       bar([0, 0, legs ? hub * 0.6 : h * 0.02], [0, 0, top * 0.6], pole * 1.25, CABINET),
       bar([0, 0, top * 0.56], [0, 0, top * 0.63], pole * 2, DARK), // the grip that locks the height
-      bar([0, 0, top * 0.6], [0, 0, top], pole * 0.85, ...(legs ? [CABINET] : [METAL, 'metal'])),
+      bar([0, 0, top * 0.6], [0, 0, top], pole * 0.85, CABINET),
     ],
   }
 }
@@ -234,7 +233,7 @@ function boomMicStand(w, d, h, legs) {
   return [
     ...parts,
     bar([0, -pole * 1.6, joint], [0, pole * 1.6, joint], pole * 2, DARK),
-    bar(at(-back), [0, ...tip], thin, ...(legs ? [CABINET] : [METAL, 'metal'])),
+    bar(at(-back), [0, ...tip], thin, CABINET),
     bar(at(-back), at(-back * 0.7), pole * 1.6, DARK),
     bar(at(tip[0] * 0.93), [0, ...tip], thin * 1.6, DARK),
   ]
