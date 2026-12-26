@@ -1,6 +1,6 @@
 {
   "name": "@sj-tech-sweden/3d-models",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Shared 3D models of event equipment for Stockwire Rental and Stagewire, built from simple shapes",
   "license": "MIT",
   "type": "module",
