@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/sj-tech-sweden/3d-models/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* add instruments, truss shapes, microphones, a lectern and more ([dce47ba](https://github.com/sj-tech-sweden/3d-models/commit/dce47ba03ef51d93dadc08cd71fae7224f4783f0))
+* add instruments, truss shapes, microphones, a lectern and more ([e9a605e](https://github.com/sj-tech-sweden/3d-models/commit/e9a605e3b74729602fe1495e1579d7abcaba0480))
+
 ## [0.2.0](https://github.com/sj-tech-sweden/3d-models/compare/v0.1.0...v0.2.0) (2026-12-26)
 
 
