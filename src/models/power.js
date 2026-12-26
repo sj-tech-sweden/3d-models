@@ -29,18 +29,19 @@ function cableCoil(w, d, h) {
   return out
 }
 
-function cableReel(w, d, h) {
+// `sockets` are what is on its side.
+function reel(w, d, h, { flange, cable, sockets }) {
   const r = Math.min(d * 0.46, h * 0.4)
   const z = h * 0.08 + r
   const tube = Math.min(w, d, h) * 0.035
   const disc = (from, to, size, color, finish) => bar([from * w, 0, z], [to * w, 0, z], size * r, color, finish)
   return [
-    disc(-0.32, -0.26, 1, '#d9822b'),
-    disc(0.26, 0.32, 1, '#d9822b'),
+    disc(-0.32, -0.26, 1, flange),
+    disc(0.26, 0.32, 1, flange),
     disc(-0.26, 0.26, 0.78, DARK),
-    ...[-0.2, -0.1, 0, 0.1, 0.2].map(at => disc(at - 0.035, at + 0.035, 0.84, '#33363b')),
+    ...[-0.2, -0.1, 0, 0.1, 0.2].map(at => disc(at - 0.035, at + 0.035, 0.84, cable)),
     disc(0.32, 0.36, 0.5, '#3a3d42'),
-    ...[[0, 0.25], [-0.22, -0.13], [0.22, -0.13]].map(([y, up]) => bar([w * 0.36, y * r, z + up * r], [w * 0.38, y * r, z + up * r], r * 0.14, TOUCH)), // sockets
+    ...sockets((share, y, up, from, to, color, finish) => bar([w * from, y * r, z + up * r], [w * to, y * r, z + up * r], r * share, color, finish)),
     disc(-0.42, 0.42, 0.1, METAL, 'metal'),
     // The frame it turns in, with the handle on top.
     ...[-1, 1].flatMap(side => [
@@ -50,6 +51,36 @@ function cableReel(w, d, h) {
     ]),
     bar([-w * 0.45, 0, h - tube], [w * 0.45, 0, h - tube], tube, METAL, 'metal'),
     bar([-w * 0.16, 0, h - tube * 1.1], [w * 0.16, 0, h - tube * 1.1], tube * 1.1, DARK),
+  ]
+}
+
+const cableReel = (w, d, h) => reel(w, d, h, {
+  flange: '#d9822b', cable: '#33363b', sockets: put => [[0, 0.25], [-0.22, -0.13], [0.22, -0.13]].map(([y, up]) => put(0.14, y, up, 0.36, 0.38, TOUCH)),
+})
+// Black rubber drums. The video one has a small round BNC socket, the network one a socket in a metal shell.
+const sdiDrum = (w, d, h) => reel(w, d, h, {
+  flange: '#26282c', cable: '#2f6b4f', sockets: put => [put(0.13, 0, 0.27, 0.36, 0.365, '#6a6e74'), put(0.07, 0, 0.27, 0.36, 0.4, METAL, 'metal'), put(0.03, 0, 0.27, 0.39, 0.405, '#e9d9a0', 'metal')],
+})
+const networkDrum = (w, d, h) => reel(w, d, h, {
+  flange: '#26282c', cable: '#33363b', sockets: put => [put(0.17, 0, 0.25, 0.36, 0.385, METAL, 'metal'), put(0.12, 0, 0.25, 0.38, 0.39, DARK), put(0.05, 0, 0.25, 0.385, 0.395, TOUCH)],
+})
+
+// Where the venue's power comes out on the floor: a rubber box with sockets and the end of its cable.
+function powerDrop(w, d, h) {
+  const rim = h * 0.12
+  const r = Math.min(w * 0.12, d * 0.16, h * 0.3)
+  const thin = Math.min(w, d, h) * 0.05
+  const front = d * 0.3
+  return [
+    box(0, d * 0.08, h * 0.46, w * 0.94, d * 0.72, h * 0.84, '#26282c'),
+    ...[rim / 2, h * 0.88].map(z => box(0, d * 0.08, z, w, d * 0.78, rim, DARK)),
+    ...[-0.3, 0, 0.3].flatMap((x, i) => [
+      bar([x * w, front, h * 0.46], [x * w, d * 0.485, h * 0.46], r, i === 1 ? '#c23b34' : '#2f6fb5'),
+      bar([x * w, d * 0.48, h * 0.46], [x * w, d / 2, h * 0.46], r * 0.72, DARK),
+    ]),
+    wedge(0, w * 0.2, [[-d * 0.06, h * 0.94], [d * 0.22, h * 0.94], [d * 0.22, h * 0.95], [-d * 0.06, h]], '#e0b020'),
+    ...arc(2, [0, -d * 0.36, thin], [w * 0.3, d * 0.14 - thin], thin, '#33363b', { pieces: 14 }),
+    bar([w * 0.3, -d * 0.36, thin], [w * 0.3, -d * 0.2, h * 0.3], thin, '#33363b'),
   ]
 }
 
@@ -153,4 +184,7 @@ function powerStrip(w, d, h) {
   ]
 }
 
-export const power = { power_distro: powerDistro, generator, battery, cable_reel: cableReel, cable_coil: cableCoil, cable_ramp: cableRamp, power_strip: powerStrip }
+export const power = {
+  power_distro: powerDistro, generator, battery, cable_reel: cableReel, cable_coil: cableCoil, cable_ramp: cableRamp, power_strip: powerStrip,
+  power_drop: powerDrop, sdi_drum: sdiDrum, network_drum: networkDrum,
+}

@@ -1,4 +1,4 @@
-import { METAL, DARK, CABINET, TOUCH, clamp, box, ball, bar, arc, plate, smooth, mirrored, standOrLie } from '../parts.js'
+import { METAL, DARK, CABINET, TOUCH, clamp, box, ball, bar, wedge, arc, plate, smooth, mirrored, standOrLie, shift, lengthwise } from '../parts.js'
 
 const WOOD = '#8a4b2a'
 const EBONY = '#1d1a19'
@@ -19,16 +19,11 @@ function crossStand(w, d, h) {
   ]
 }
 
-// Moves shapes up, to put something on a stand.
-const raise = (shapes, up) => shapes.map(shape => (shape.form === 'bar'
-  ? { ...shape, from: [shape.from[0], shape.from[1], shape.from[2] + up], to: [shape.to[0], shape.to[1], shape.to[2] + up] }
-  : { ...shape, z: shape.z + up }))
-
 // With a height that is too much for the keys alone, it is on its stand.
 function keyboard(w, d, h) {
   if (h <= Math.max(w * 0.4, d)) return keys(w, d, h)
   const top = Math.min(w * 0.1, h * 0.14)
-  return [...crossStand(w * 0.7, d, h - top), ...raise(keys(w, d, top), h - top)]
+  return [...crossStand(w * 0.7, d, h - top), ...shift(keys(w, d, top), [0, 0, h - top])]
 }
 
 function keys(w, d, h) {
@@ -307,8 +302,129 @@ function congas(w, d, h) {
   return [...drum(-w / 2 + r, 1, '#a65a2a'), ...drum(w / 2 - r, 0.92, '#a65a2a')]
 }
 
+// Standing on its bow with the bell up beside it, or lying down.
+function saxophone(w, d, h) {
+  return standOrLie(w, d, h, (across, deep, tall) => {
+    const bell = Math.min(across * 0.3, deep * 0.5, tall * 0.13)
+    const r = bell * 0.22
+    const x = -across / 2 + bell * 0.5 + r // the long tube
+    const mouth = across / 2 - bell // the bell
+    const low = tall * 0.12
+    const tube = (from, to, size, end = size) => bar(from, to, size, BRASS, 'metal', end)
+    return [
+      ...arc(1, [(x + mouth) / 2, 0, low], [(mouth - x) / 2, low - bell * 0.5], bell * 0.5, BRASS, { from: 180, to: 360, pieces: 10, finish: 'metal' }),
+      tube([x, 0, low], [x, 0, tall * 0.86], bell * 0.5, r),
+      tube([mouth, 0, low], [mouth, 0, tall * 0.36], bell * 0.5, bell * 0.66),
+      tube([mouth, 0, tall * 0.36], [mouth, 0, tall * 0.44], bell * 0.66, bell),
+      bar([mouth, 0, tall * 0.4401], [mouth, 0, tall * 0.445], bell * 0.86, '#7d5f1e'),
+      tube([x, 0, tall * 0.86], [x + across * 0.08, 0, tall * 0.94], r, r * 0.9),
+      tube([x + across * 0.08, 0, tall * 0.94], [x + across * 0.3, 0, tall - r * 1.1], r * 0.9, r * 0.8),
+      bar([x + across * 0.3, 0, tall - r * 1.1], [x + across * 0.42, 0, tall - r * 1.4], r, DARK, 'plain', r * 0.6),
+      ...[0.3, 0.38, 0.46, 0.56, 0.64, 0.72].map(z => bar([x, 0, z * tall], [x + bell * 0.8, 0, z * tall], bell * 0.26, METAL, 'metal')),
+      bar([x + bell * 0.62, 0, tall * 0.26], [x + bell * 0.5, 0, tall * 0.78], r * 0.3, METAL, 'metal'),
+    ]
+  })
+}
+
+function flute(w, d, h) {
+  const { part } = lengthwise(w, d, h)
+  return [
+    part(0, 0.02, 0.7, 0.7, '#8b9097', 'metal'), part(0.02, 1, 0.62, 0.62, METAL, 'metal'),
+    part(0.09, 0.14, 0.9, 0.9, '#a4a9af', 'metal'), // the lip plate
+    ...[0.3, 0.86].map(at => part(at, at + 0.02, 0.8, 0.8, '#8b9097', 'metal')),
+    ...Array.from({ length: 11 }, (_, i) => 0.36 + i * 0.045).map(at => part(at, at + 0.03, 1, 1, '#a4a9af', 'metal')),
+    ...[0.9, 0.94].map(at => part(at, at + 0.025, 1, 1, '#a4a9af', 'metal')),
+  ]
+}
+
+// Seen by the audience: the piano keys to the left, the bellows and the bass buttons to the right.
+function accordion(w, d, h) {
+  const red = '#8f2a2a'
+  const folds = 7
+  const step = (w * 0.34) / folds
+  const keys = 14
+  return [
+    box(-w * 0.27, 0, h / 2, w * 0.2, d * 0.9, h * 0.94, red),
+    box(w * 0.36, 0, h / 2, w * 0.24, d * 0.9, h * 0.94, red),
+    ...Array.from({ length: folds }, (_, i) => box(-w * 0.17 + step * (i + 0.5), 0, h / 2, step * (i % 2 ? 0.98 : 0.6), d * (i % 2 ? 0.86 : 0.78), h * (i % 2 ? 0.92 : 0.86), i % 2 ? '#26282c' : '#4a4d52')),
+    box(-w * 0.43, d * 0.1, h / 2, w * 0.12, d * 0.5, h, '#22252a'),
+    ...Array.from({ length: keys }, (_, i) => box(-w * 0.435, d * 0.37, h * (0.03 + (0.94 * (i + 0.5)) / keys), w * 0.12, d * 0.05, ((h * 0.94) / keys) * 0.9, '#e9edf2')),
+    ...Array.from({ length: keys - 1 }, (_, i) => i).filter(i => ![2, 6, 9].includes(i)).map(i => box(-w * 0.405, d * 0.41, h * (0.03 + (0.94 * (i + 1)) / keys), w * 0.06, d * 0.05, ((h * 0.94) / keys) * 0.5, DARK)),
+    box(-w * 0.27, d * 0.455, h / 2, w * 0.12, d * 0.02, h * 0.7, METAL, 'grille'),
+    ...[0, 1, 2].flatMap(column => Array.from({ length: 9 }, (_, i) => bar([w * (0.3 + column * 0.06), d * 0.44, h * (0.14 + i * 0.09)], [w * (0.3 + column * 0.06), d * 0.475, h * (0.14 + i * 0.09)], Math.min(w * 0.018, h * 0.026), '#e9edf2'))),
+  ]
+}
+
+// The box a player sits on, with its hole at the back.
+function cajon(w, d, h) {
+  const foot = h * 0.03
+  const skin = d * 0.02
+  return [
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sy => box(sx * w * 0.4, sy * d * 0.4, foot / 2, w * 0.1, d * 0.1, foot, DARK))),
+    box(0, 0, (foot + h) / 2, w, d - 2 * skin, h - foot, '#a9794a'),
+    box(0, d / 2 - skin / 2, (foot + h) / 2, w * 0.99, skin, (h - foot) * 0.99, '#c99a5f'),
+    ...[-1, 1].flatMap(sx => [0.1, 0.5, 0.93].map(z => bar([sx * w * 0.44, d / 2 - skin, z * h], [sx * w * 0.44, d / 2, z * h], Math.min(w, h) * 0.014, METAL, 'metal'))),
+    bar([0, -d / 2 + skin, h * 0.55], [0, -d / 2, h * 0.55], Math.min(w, h) * 0.2, DARK),
+  ]
+}
+
+// Seen from the player: the keys at the front.
+function uprightPiano(w, d, h) {
+  const black = '#22252a'
+  const shelf = h * 0.6
+  const side = w * 0.03
+  const keys = clamp(Math.round(w / 2.8), 14, 52)
+  const step = (w - 2 * side) / keys
+  const out = [
+    box(0, -d * 0.2, h * 0.49, w, d * 0.6, h * 0.98, black),
+    box(0, -d * 0.19, h * 0.99, w, d * 0.62, h * 0.02, CABINET),
+    box(0, d * 0.3, shelf - h * 0.05, w, d * 0.4, h * 0.06, black),
+    ...[-1, 1].flatMap(sx => [
+      box(sx * (w - side) / 2, d * 0.3, shelf + h * 0.01, side, d * 0.4, h * 0.08, black),
+      box(sx * (w / 2 - side), d * 0.42, h * 0.275, side, d * 0.08, h * 0.55, black),
+    ]),
+    box(0, d * 0.33, shelf - h * 0.01, w - 2 * side, d * 0.28, h * 0.02, '#e9edf2'),
+    box(0, d * 0.12, h * 0.78, w * 0.5, d * 0.03, h * 0.14, '#34373c'), // music desk
+    ...[-0.04, 0, 0.04].map(x => box(x * w, d * 0.16, h * 0.05, w * 0.02, d * 0.12, h * 0.012, BRASS, 'metal')),
+  ]
+  for (let i = 1; i < keys; i += 1) {
+    const x = -w / 2 + side + step * i
+    out.push(box(x, d * 0.33, shelf + h * 0.0005, step * 0.08, d * 0.28, h * 0.001, '#6a6e74'))
+    if (![2, 5].includes(i % 7)) out.push(box(x, d * 0.27, shelf + h * 0.006, step * 0.55, d * 0.17, h * 0.012, DARK))
+  }
+  return out
+}
+
+// Effects for a guitar on a sloping board.
+function pedalboard(w, d, h) {
+  const face = [[d / 2, h * 0.2], [-d / 2, h * 0.62]]
+  const thin = Math.min(d, h) * 0.06
+  const across = clamp(Math.round(w / (d * 0.36)), 2, 7)
+  const step = (w * 0.94) / across
+  const colors = ['#d9822b', '#2f6fb5', '#58b36b', '#c23b34', '#e0b020', '#8a63c9', '#d5d9de']
+  const onBoard = ([y, z], up) => [y, z + up]
+  const pedal = (x, from, to, color) => {
+    const at = t => [face[0][0] + (face[1][0] - face[0][0]) * t, face[0][1] + (face[1][1] - face[0][1]) * t]
+    const [a, b] = [at(from), at(to)]
+    const tall = h * 0.26
+    const knob = at(from + (to - from) * 0.75)
+    const foot = at(from + (to - from) * 0.25)
+    return [
+      wedge(x, step * 0.8, [b, a, onBoard(a, tall), onBoard(b, tall)], color),
+      ...[-0.2, 0.2].map(s => bar([x + s * step, ...onBoard(knob, tall)], [x + s * step, ...onBoard(knob, tall * 1.4)], Math.min(step * 0.09, d * 0.03), DARK)),
+      bar([x, ...onBoard(foot, tall)], [x, ...onBoard(foot, tall * 1.3)], Math.min(step * 0.11, d * 0.035), METAL, 'metal'),
+    ]
+  }
+  return [
+    wedge(0, w, [onBoard(face[1], -thin), onBoard(face[0], -thin), face[0], face[1]], '#34373c'),
+    ...[-1, 1].map(side => wedge(side * w * 0.485, w * 0.03, [[-d / 2, 0], [d / 2, 0], onBoard(face[0], -thin), onBoard(face[1], -thin)], CABINET)),
+    ...Array.from({ length: across }, (_, i) => -w * 0.47 + step * (i + 0.5)).flatMap((x, i) => [...pedal(x, 0.06, 0.46, colors[i % 7]), ...pedal(x, 0.54, 0.94, colors[(i + 3) % 7])]),
+  ]
+}
+
 export const instruments = {
   electric_guitar: electricGuitar, acoustic_guitar: acousticGuitar, bass_guitar: bassGuitar, guitar_amp: guitarAmp,
   drum_kit: drumKit, keyboard, grand_piano: grandPiano, violin, cello, double_bass: doubleBass, trumpet, congas,
+  saxophone, flute, accordion, cajon, upright_piano: uprightPiano, pedalboard,
   sample_pad: samplePad, keyboard_stand: crossStand,
 }

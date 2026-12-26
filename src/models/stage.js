@@ -1,7 +1,7 @@
-import { METAL, DARK, CABINET, clamp, box, ball, bar, wedge, lengthwise, arc } from '../parts.js'
+import { METAL, DARK, CABINET, clamp, box, ball, bar, wedge, lengthwise, arc, shift } from '../parts.js'
 
 // Box truss along its longest side: four chords and a zigzag of braces on each face.
-function truss(w, d, h) {
+export function truss(w, d, h) {
   const size = [w, d, h]
   const along = size.indexOf(Math.max(...size))
   const [a, b] = [0, 1, 2].filter(axis => axis !== along)
@@ -369,8 +369,61 @@ function stageStairs(w, d, h) {
   ]
 }
 
+// Chairs in a row for the audience, as many as there is room for.
+function seatingRow(w, d, h) {
+  const seats = clamp(Math.round(w / Math.min(55, d * 1.1)), 1, 12)
+  const step = w / seats
+  return Array.from({ length: seats }, (_, i) => shift(chair(step * 0.94, d, h), [-w / 2 + step * (i + 0.5), 0, 0])).flat()
+}
+
+function sofa(w, d, h) {
+  const arm = Math.min(w * 0.1, 18)
+  const leg = h * 0.1
+  const seat = h * 0.5
+  const color = '#4f6272'
+  const cushions = clamp(Math.round((w - 2 * arm) / 80), 1, 4)
+  const step = (w - 2 * arm) / cushions
+  return [
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sy => bar([sx * w * 0.46, sy * d * 0.4, 0], [sx * w * 0.46, sy * d * 0.4, leg], Math.min(w, d) * 0.025, '#6b4a2c'))),
+    box(0, 0, (leg + seat * 0.7) / 2, w, d * 0.96, seat * 0.7 - leg, color),
+    box(0, -d * 0.38, (leg + h * 0.96) / 2, w, d * 0.24, h * 0.96 - leg, color),
+    ...[-1, 1].map(side => box(side * (w - arm) / 2, 0, (leg + h * 0.68) / 2, arm, d, h * 0.68 - leg, '#445664')),
+    ...Array.from({ length: cushions }, (_, i) => -w / 2 + arm + step * (i + 0.5)).flatMap(x => [
+      box(x, d * 0.1, seat * 0.85, step * 0.97, d * 0.74, seat * 0.3, '#5d7284'),
+      box(x, -d * 0.2, seat + (h - seat) * 0.5, step * 0.95, d * 0.16, (h - seat) * 0.98, '#5d7284'),
+    ]),
+  ]
+}
+
+// A high round table to stand at.
+function barTable(w, d, h) {
+  const r = Math.min(w, d) / 2
+  const top = Math.min(h * 0.04, 3)
+  return [
+    bar([0, 0, 0], [0, 0, h * 0.02], r * 0.66, '#8b9097', 'metal', r * 0.6),
+    bar([0, 0, h * 0.02], [0, 0, h - top], r * 0.09, METAL, 'metal'),
+    bar([0, 0, h - top * 2], [0, 0, h - top], r * 0.4, '#4a4d52'),
+    bar([0, 0, h - top], [0, 0, h], r, '#e3e7eb'),
+  ]
+}
+
+// A deck for the desk with a rail on three sides, open towards the stage at the front of the room.
+function fohRiser(w, d, h) {
+  const floor = h * 0.28
+  const r = Math.min(w, d) * 0.012
+  const [x, y] = [w / 2 - r, d / 2 - r]
+  const rail = (from, to) => [0.55, 1].map(t => floor + (h - r - floor) * t).map(z => bar([...from, z], [...to, z], r, METAL, 'metal'))
+  return [
+    ...stageDeck(w, d, floor),
+    ...[-1, 1].flatMap(sx => [-1, 0, 1].map(sy => bar([sx * x, sy * y, floor * 0.6], [sx * x, sy * y, h - r], r, METAL, 'metal'))),
+    ...[-1, 1].flatMap(sx => rail([sx * x, -y], [sx * x, y])),
+    ...rail([-x, -y], [x, -y]),
+  ]
+}
+
 export const stage = {
   truss, chain_hoist: chainHoist, clamp: pipeClamp, shackle, stage_deck: stageDeck, stage_leg: stageLeg, drape, barrier, tripod,
   truss_triangle: triangularTruss, truss_corner: trussCorner, table, chair, stool, bench, lectern,
+  seating_row: seatingRow, sofa, bar_table: barTable, foh_riser: fohRiser,
   music_stand: musicStand, stage_stairs: stageStairs,
 }

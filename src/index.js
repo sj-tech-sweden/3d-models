@@ -21,12 +21,14 @@ import { stage } from './models/stage.js'
 import { power } from './models/power.js'
 import { network } from './models/network.js'
 import { tools } from './models/tools.js'
+import { rigging } from './models/rigging.js'
+import { transport } from './models/transport.js'
 
 export { caseLift } from './models/cases.js'
 export { typicalSize } from './sizes.js'
 
 // Every model that can be chosen, by group and in the order they are listed.
-const GROUPS = { cases, sound, instruments, lighting, effects, video, stage, power, network, tools }
+const GROUPS = { cases, sound, instruments, lighting, effects, video, stage: { ...stage, ...rigging }, power, network, transport, tools }
 
 export const PLAIN_BOX = 'box' // chosen on purpose: a box, even when the category or type has a model
 export const DEFAULT_CASE = 'flight_case'

@@ -62,6 +62,7 @@ const ITEMS = {
   iem_transmitter: item('wireless_receiver'),
   iem_station: item('wireless_receiver'),
   amp_rack: item('rack_case'),
+  power_drop: item('power_drop'),
   power_distro: item('power_distro'),
   network_switch: item('network_switch'),
   mixer: item('mixer', 180),

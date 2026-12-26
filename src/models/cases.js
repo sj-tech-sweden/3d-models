@@ -1,4 +1,4 @@
-import { METAL, DARK, LAMINATE, clamp, box, ball, bar } from '../parts.js'
+import { METAL, DARK, LAMINATE, clamp, box, ball, bar, arc } from '../parts.js'
 
 // A recessed butterfly lock on the front or back of a case: a dish across the lid seam with the
 // two wings of the twist latch in it. `out` is where the dish's face is, `side` which way it looks.
@@ -130,4 +130,30 @@ export function rackUnit(w, d, h) {
   ]
 }
 
-export const cases = { flight_case: flightCase, rack_case: rackCase, rack_unit: rackUnit }
+// On wheels and without its lid, so that the coiled cables in it show.
+function cableTrunk(w, d, h) {
+  const { lift, parts } = castors(w, d, h)
+  const body = h - lift
+  const inset = caseInset(w, d, body)
+  const wall = Math.min(w, d) * 0.04
+  const floor = lift + body * 0.84
+  const r = Math.min(w * 0.11, d * 0.2)
+  const thick = Math.min(r * 0.22, body * 0.05)
+  const colors = ['#33363b', '#2f5f9e', '#d9822b', '#33363b', '#c23b34', '#2f6b4f']
+  return [
+    ...parts,
+    box(0, 0, lift + (floor - lift) / 2 + inset, w - 2.6 * inset, d - 2.6 * inset, floor - lift - 2 * inset, LAMINATE, 'laminate'),
+    ...[-1, 1].flatMap(side => [
+      box(side * (w / 2 - 1.3 * inset - wall / 2), 0, (floor + h) / 2 - inset, wall, d - 2.6 * inset, h - floor, LAMINATE, 'laminate'),
+      box(0, side * (d / 2 - 1.3 * inset - wall / 2), (floor + h) / 2 - inset, w - 2.6 * inset, wall, h - floor, LAMINATE, 'laminate'),
+    ]),
+    ...caseFrame(w, d, lift, h, inset),
+    ...endHandles(w, d, lift + body * 0.55, body, inset),
+    ...colors.flatMap((color, i) => {
+      const [x, y] = [w * (-0.27 + 0.27 * (i % 3)), d * (i < 3 ? -0.2 : 0.2)]
+      return arc(2, [x, y, floor + thick * 1.5], [r, r], thick, color, { pieces: 12 })
+    }),
+  ]
+}
+
+export const cases = { flight_case: flightCase, rack_case: rackCase, rack_unit: rackUnit, cable_trunk: cableTrunk }

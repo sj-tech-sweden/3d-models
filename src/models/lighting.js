@@ -1,4 +1,5 @@
 import { METAL, DARK, CABINET, LENS, WARM, TOUCH, clamp, box, ball, bar, wedge, slope, yoke, lengthwise } from '../parts.js'
+import { lightingStand, tBar } from './rigging.js'
 import { tripod } from './stage.js'
 
 // The base and the two arms of a moving light. `middle` is how high its head turns.
@@ -328,5 +329,5 @@ function adjMegaTri60(w, d, h) {
 export const lighting = {
   lighting_desk: lightingDesk, moving_head: movingHead, moving_wash: movingWash, par_light: parLight, profile_spot: profileSpot,
   fresnel, panel_light: panelLight, led_bar: ledBar, blinder, strobe, follow_spot: followSpot, laser, mirror_ball: mirrorBall,
-  lamp_bulb: lampBulb, adj_mega_tripar: adjMegaTripar, adj_mega_tri_60: adjMegaTri60,
+  lamp_bulb: lampBulb, lighting_stand: lightingStand, t_bar: tBar, adj_mega_tripar: adjMegaTripar, adj_mega_tri_60: adjMegaTri60,
 }

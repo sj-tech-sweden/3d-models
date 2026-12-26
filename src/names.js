@@ -7,6 +7,7 @@ const MODELS = {
   flight_case: { en: 'Flight case', sv: 'Flightcase' },
   rack_case: { en: 'Rack case', sv: 'Rackcase' },
   rack_unit: { en: 'Rack unit', sv: 'Rackenhet' },
+  cable_trunk: { en: 'Cable trunk', sv: 'Kabelcase' },
 
   // sound
   speaker: { en: 'Speaker', sv: 'Högtalare' },
@@ -41,6 +42,20 @@ const MODELS = {
   allen_heath_gld80: { en: 'Allen & Heath GLD-80', sv: 'Allen & Heath GLD-80' },
   allen_heath_cq18t: { en: 'Allen & Heath CQ-18T', sv: 'Allen & Heath CQ-18T' },
   allen_heath_qu16: { en: 'Allen & Heath Qu-16', sv: 'Allen & Heath Qu-16' },
+  sennheiser_xsw: { en: 'Sennheiser XSW receiver', sv: 'Sennheiser XSW-mottagare' },
+  sennheiser_xsw_handheld: { en: 'Sennheiser XSW handheld', sv: 'Sennheiser XSW-handmikrofon' },
+  sennheiser_e945: { en: 'Sennheiser e945', sv: 'Sennheiser e945' },
+  sennheiser_e906: { en: 'Sennheiser e906', sv: 'Sennheiser e906' },
+  shure_sm58: { en: 'Shure SM58', sv: 'Shure SM58' },
+  shure_slxd_dual: { en: 'Shure SLX-D dual receiver', sv: 'Shure SLX-D dubbelmottagare' },
+  shure_slxd_handheld: { en: 'Shure SLX-D handheld with Beta 58A', sv: 'Shure SLX-D-handmikrofon med Beta 58A' },
+  shure_slxd_bodypack: { en: 'Shure SLX-D bodypack', sv: 'Shure SLX-D-bältessändare' },
+  ev_zxa1: { en: 'Electro-Voice ZxA1', sv: 'Electro-Voice ZxA1' },
+  allen_heath_ar2412: { en: 'Allen & Heath AR2412', sv: 'Allen & Heath AR2412' },
+  allen_heath_ar84: { en: 'Allen & Heath AR84', sv: 'Allen & Heath AR84' },
+  allen_heath_ab168: { en: 'Allen & Heath AB168', sv: 'Allen & Heath AB168' },
+  radial_prod2: { en: 'Radial ProD2', sv: 'Radial ProD2' },
+  speaker_pole: { en: 'Speaker pole', sv: 'Distansrör för högtalare' },
 
   // instruments
   electric_guitar: { en: 'Electric guitar', sv: 'Elgitarr' },
@@ -57,6 +72,12 @@ const MODELS = {
   congas: { en: 'Congas', sv: 'Congas' },
   sample_pad: { en: 'Sample pad', sv: 'Samplingspad' },
   keyboard_stand: { en: 'Keyboard stand', sv: 'Keyboardstativ' },
+  saxophone: { en: 'Saxophone', sv: 'Saxofon' },
+  flute: { en: 'Flute', sv: 'Tvärflöjt' },
+  accordion: { en: 'Accordion', sv: 'Dragspel' },
+  cajon: { en: 'Cajón', sv: 'Cajón' },
+  upright_piano: { en: 'Upright piano', sv: 'Piano' },
+  pedalboard: { en: 'Pedalboard', sv: 'Pedalbräda' },
 
   // lighting
   lighting_desk: { en: 'Lighting desk', sv: 'Ljusbord' },
@@ -75,6 +96,8 @@ const MODELS = {
   lamp_bulb: { en: 'Lamp bulb', sv: 'Glödlampa' },
   adj_mega_tripar: { en: 'ADJ Mega Tripar', sv: 'ADJ Mega Tripar' },
   adj_mega_tri_60: { en: 'ADJ Mega Tri 60', sv: 'ADJ Mega Tri 60' },
+  lighting_stand: { en: 'Wind-up lighting stand', sv: 'Vevstativ för ljus' },
+  t_bar: { en: 'T-bar', sv: 'T-bom' },
 
   // effects
   hazer: { en: 'Haze or smoke machine', sv: 'Haze- eller rökmaskin' },
@@ -91,6 +114,11 @@ const MODELS = {
   video_switcher: { en: 'Video switcher', sv: 'Bildmixer' },
   converter: { en: 'Converter', sv: 'Konverterare' },
   laptop: { en: 'Laptop', sv: 'Bärbar dator' },
+  tv_stand: { en: 'TV on a floor stand', sv: 'TV på golvstativ' },
+  confidence_monitor: { en: 'Confidence monitor', sv: 'Medhörningsskärm' },
+  camera_crane: { en: 'Camera crane', sv: 'Kamerakran' },
+  panasonic_ac90: { en: 'Panasonic AG-AC90', sv: 'Panasonic AG-AC90' },
+  nikon_d610: { en: 'Nikon D610', sv: 'Nikon D610' },
 
   // stage
   truss: { en: 'Truss', sv: 'Tross' },
@@ -111,6 +139,14 @@ const MODELS = {
   stool: { en: 'Stool', sv: 'Pall' },
   music_stand: { en: 'Music stand', sv: 'Notställ' },
   stage_stairs: { en: 'Stage stairs', sv: 'Scentrappa' },
+  truss_base: { en: 'Truss base plate', sv: 'Bottenplatta för tross' },
+  truss_circle: { en: 'Truss circle', sv: 'Trosscirkel' },
+  truss_totem: { en: 'Truss totem', sv: 'Trosstotem' },
+  stage_roof: { en: 'Stage roof', sv: 'Scentak' },
+  foh_riser: { en: 'FOH riser', sv: 'FOH-podie' },
+  seating_row: { en: 'Row of chairs', sv: 'Stolsrad' },
+  sofa: { en: 'Sofa', sv: 'Soffa' },
+  bar_table: { en: 'Bar table', sv: 'Ståbord' },
 
   // power
   power_distro: { en: 'Power distribution box', sv: 'Eldistributionslåda' },
@@ -120,10 +156,19 @@ const MODELS = {
   cable_coil: { en: 'Coiled cable', sv: 'Upprullad kabel' },
   cable_ramp: { en: 'Cable ramp', sv: 'Kabelbrygga' },
   power_strip: { en: 'Power strip', sv: 'Grenuttag' },
+  power_drop: { en: 'Power drop', sv: 'Eluttag på golvet' },
+  sdi_drum: { en: 'SDI cable drum, 50 m', sv: 'Kabeltrumma SDI, 50 m' },
+  network_drum: { en: 'Cat5e cable drum, 50 m', sv: 'Kabeltrumma Cat5e, 50 m' },
 
   // network
   network_switch: { en: 'Network switch', sv: 'Nätverksswitch' },
   access_point: { en: 'Wireless access point', sv: 'Trådlös accesspunkt' },
+
+  // transport
+  hand_truck: { en: 'Hand truck', sv: 'Säckkärra' },
+  trolley: { en: 'Trolley', sv: 'Plattformsvagn' },
+  pallet: { en: 'Pallet', sv: 'Lastpall' },
+  van: { en: 'Van', sv: 'Skåpbil' },
 
   // tools
   toolbox: { en: 'Toolbox', sv: 'Verktygslåda' },
@@ -142,6 +187,7 @@ const GROUPS = {
   stage: { en: 'Stage and rigging', sv: 'Scen och rigg' },
   power: { en: 'Power and cables', sv: 'El och kablar' },
   network: { en: 'Network', sv: 'Nätverk' },
+  transport: { en: 'Transport', sv: 'Transport' },
   tools: { en: 'Tools and supplies', sv: 'Verktyg och förbrukning' },
 }
 

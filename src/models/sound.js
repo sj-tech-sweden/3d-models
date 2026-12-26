@@ -1,5 +1,7 @@
 import { METAL, DARK, CABINET, TOUCH, clamp, box, ball, bar, wedge, slope, lengthwise, arc, plate } from '../parts.js'
 import { rackUnit } from './cases.js'
+import { microphones } from './microphones.js'
+import { speakerPole } from './rigging.js'
 
 function speaker(w, d, h) {
   const skin = clamp(d / 30, 0.2, 1.5)
@@ -331,29 +333,38 @@ const jackAt = (x, z, y, out, r) => [
   bar([x, y + out * 0.9, z], [x, y + out * 1.1, z], r * 0.55, DARK),
 ]
 
-// Radial J48: a blue steel sleeve that reaches past the panels at both ends, like book ends.
-function radialJ48(w, d, h) {
+// Radial's DI boxes: a steel sleeve that reaches past the panels at both ends, like book ends. `jacks` and
+// `outputs` are where the sockets are, as shares of the width.
+function radialDi(w, d, h, { color, jacks, outputs, switches, active }) {
   const steel = Math.min(w * 0.04, h * 0.06)
   const inside = [w - 2 * steel, h - 2 * steel]
   const panel = d * 0.42 // from the middle to each panel
   const deep = d * 0.05
-  const r = Math.min(inside[0] * 0.13, inside[1] * 0.24)
+  const r = Math.min(inside[0] * (jacks.length > 2 ? 0.09 : 0.13), inside[1] * 0.24)
+  const xlr = Math.min(w * (outputs.length > 1 ? 0.14 : 0.17), inside[1] * 0.4)
   const z = h / 2
   const small = Math.min(w, h) * 0.05
-  const blue = '#1d4f9c'
   return [
-    ...[steel / 2, h - steel * 0.6].map(at => box(0, 0, at, w, d, steel, blue)),
-    ...[-1, 1].map(side => box(side * (w - steel) / 2, 0, z, steel, d, inside[1], blue)),
+    ...[steel / 2, h - steel * 0.6].map(at => box(0, 0, at, w, d, steel, color)),
+    ...[-1, 1].map(side => box(side * (w - steel) / 2, 0, z, steel, d, inside[1], color)),
     box(0, 0, z, inside[0], panel * 2, inside[1], '#22252a'),
-    ...[-0.24, 0.16].flatMap(x => jackAt(x * w, h * 0.42, panel, deep, r)),
-    box(w * 0.38, panel + deep * 0.3, h * 0.36, small, deep * 0.6, small * 2, '#d5d9de'), // the pad
-    ball(w * 0.38, panel, h * 0.68, small, small, small, '#58b36b', 'screen'),
-    bar([-w * 0.2, -panel, z], [-w * 0.2, -panel - deep, z], Math.min(w * 0.17, inside[1] * 0.4), METAL, 'metal'),
-    bar([-w * 0.2, -panel - deep * 0.9, z], [-w * 0.2, -panel - deep * 1.1, z], Math.min(w * 0.13, inside[1] * 0.31), DARK),
-    ...[0.1, 0.23, 0.36].map(x => box(x * w, -panel - deep * 0.3, z, small, deep * 0.6, small * 2, '#d5d9de')),
+    ...jacks.flatMap(x => jackAt(x * w, h * 0.42, panel, deep, r)),
+    ...(active ? [
+      box(w * 0.38, panel + deep * 0.3, h * 0.36, small, deep * 0.6, small * 2, '#d5d9de'), // the pad
+      ball(w * 0.38, panel, h * 0.68, small, small, small, '#58b36b', 'screen'),
+    ] : []),
+    ...outputs.flatMap(x => [
+      bar([x * w, -panel, z], [x * w, -panel - deep, z], xlr, METAL, 'metal'),
+      bar([x * w, -panel - deep * 0.9, z], [x * w, -panel - deep * 1.1, z], xlr * 0.76, DARK),
+    ]),
+    ...switches.map(x => box(x * w, -panel - deep * 0.3, z, small, deep * 0.6, small * 2, '#d5d9de')),
     box(0, d * 0.02, h - steel * 0.05, w * 0.6, d * 0.2, steel * 0.1, '#e9edf2'),
   ]
 }
+
+const radialJ48 = (w, d, h) => radialDi(w, d, h, { color: '#1d4f9c', jacks: [-0.24, 0.16], outputs: [-0.2], switches: [0.1, 0.23, 0.36], active: true })
+// The stereo one: two inputs and two outputs to an amplifier.
+const radialProd2 = (w, d, h) => radialDi(w, d, h, { color: '#2e7d4f', jacks: [-0.36, -0.12, 0.12, 0.36], outputs: [-0.28, 0.28], switches: [-0.05, 0.05], active: false })
 
 // Behringer DI100: a silver box between four big rubber corners, which carry it above the floor.
 function behringerDi100(w, d, h) {
@@ -431,6 +442,53 @@ function yamahaDxr(w, d, h) {
     box(0, -d * 0.02, top + h * 0.0025, w * 0.5, d * 0.24, h * 0.005, DARK), // the hollow under the handle
     box(0, -d * 0.02, top + h * 0.0075, w * 0.42, d * 0.09, h * 0.015, '#4a4d52'),
     box(0, -d * 0.495, h * 0.5, w * 0.4, d * 0.01, h * 0.6, '#4a4d52', 'metal'), // the panel with the sockets
+  ]
+}
+
+// Electro-Voice ZxA1: a small plastic box with rounded steel over the whole front and a grip on top.
+function evZxa1(w, d, h) {
+  const front = d * 0.4
+  const bow = Array.from({ length: 9 }, (_, i) => (i / 8 - 0.5) * 2).map(t => [t * w * 0.46, d * 0.49 - t * t * (d * 0.49 - front)])
+  return [
+    plate(2, [[-w / 2, front], [-w / 2, d * 0.1], [-w * 0.28, -d / 2], [w * 0.28, -d / 2], [w / 2, d * 0.1], [w / 2, front]], 0, h * 0.985, '#1f2124'),
+    plate(2, [[-w * 0.46, front - d * 0.02], ...bow, [w * 0.46, front - d * 0.02]], h * 0.05, h * 0.95, '#3c3f44', 'grille'),
+    box(0, d * 0.49, h * 0.12, w * 0.12, d * 0.02, h * 0.03, '#d5d9de', 'metal'),
+    box(0, -d * 0.1, h * 0.9875, w * 0.46, d * 0.26, h * 0.005, DARK),
+    box(0, -d * 0.1, h * 0.9925, w * 0.4, d * 0.1, h * 0.015, '#4a4d52'),
+    box(0, -d * 0.495, h * 0.45, w * 0.36, d * 0.01, h * 0.5, '#4a4d52', 'metal'),
+  ]
+}
+
+// Allen & Heath's stage boxes: rows of XLR sockets, the inputs first and the outputs last. `rack` gives
+// them ears, and the others have rubber ends and a handle.
+function xlrBox(w, d, h, { columns, inputs, outputs, rack }) {
+  const skin = Math.min(d * 0.03, 1)
+  const wide = rack ? w * 0.9 : w * 0.88
+  const low = rack ? 0 : h * 0.06
+  const tall = rack ? h : h * 0.8
+  const rows = Math.ceil((inputs + outputs) / columns)
+  const [stepX, stepZ] = [(wide * 0.86) / columns, (tall * 0.94) / rows]
+  const r = Math.min(stepX, stepZ) * 0.4
+  const face = d / 2 - 2 * skin
+  return [
+    box(0, -skin, low + tall / 2, wide, d - 2 * skin, tall, '#2b2d31', 'metal'),
+    ...(rack
+      ? [box(0, face, h / 2, w, skin, h, '#22252a'), ...[-1, 1].flatMap(side => [0.2, 0.8].map(z => bar([side * w * 0.48, face, z * h], [side * w * 0.48, d / 2 - skin * 0.8, z * h], Math.min(w * 0.008, h * 0.1), METAL, 'metal')))]
+      : [
+          ...[-1, 1].map(side => box(side * (w - w * 0.06) / 2, 0, h * 0.46, w * 0.06, d, h * 0.92, '#4a4d52')),
+          ...[-1, 1].map(side => box(side * w * 0.2, 0, h * 0.91, w * 0.03, d * 0.12, h * 0.12, DARK)),
+          box(0, 0, h * 0.975, w * 0.43, d * 0.14, h * 0.05, DARK),
+        ]),
+    ...Array.from({ length: inputs + outputs }, (_, i) => {
+      const x = -wide * 0.35 + stepX * ((i % columns) + 0.5) - wide * 0.08
+      const z = low + tall * 0.97 - stepZ * (Math.floor(i / columns) + 0.5)
+      return [
+        bar([x, face, z], [x, d / 2 - skin * 0.4, z], r, i < inputs ? '#8b9097' : METAL, 'metal'),
+        bar([x, face + skin, z], [x, d / 2, z], r * 0.7, i < inputs ? DARK : '#3f6fb0'),
+      ]
+    }).flat(),
+    box(wide * 0.46, d / 2 - skin * 0.8, low + tall * 0.5, wide * 0.04, skin * 0.6, tall * 0.3, '#17181b'), // the network sockets
+    box(wide * 0.46, d / 2 - skin * 0.8, low + tall * 0.8, wide * 0.02, skin * 0.6, tall * 0.08, '#58b36b', 'screen'),
   ]
 }
 
@@ -568,5 +626,10 @@ export const sound = {
   mic_stand_tripod_boom: (w, d, h) => boomMicStand(w, d, h, true),
   radial_j48: radialJ48, behringer_di100: behringerDi100, bodypack, speaker_stand: speakerStand,
   yamaha_dxr10: yamahaDxr, yamaha_dxr12: yamahaDxr, yamaha_dxs12: yamahaDxs, yamaha_dxs15: yamahaDxs,
+  ev_zxa1: evZxa1, radial_prod2: radialProd2, speaker_pole: speakerPole,
+  allen_heath_ar2412: (w, d, h) => xlrBox(w, d, h, { columns: 12, inputs: 24, outputs: 12, rack: true }),
+  allen_heath_ar84: (w, d, h) => xlrBox(w, d, h, { columns: 12, inputs: 8, outputs: 4, rack: true }),
+  allen_heath_ab168: (w, d, h) => xlrBox(w, d, h, { columns: 8, inputs: 16, outputs: 8, rack: false }),
+  shure_slxd_bodypack: bodypack, ...microphones,
   allen_heath_gld80: allenHeathGld80, allen_heath_cq18t: allenHeathCq18t, allen_heath_qu16: allenHeathQu16,
 }

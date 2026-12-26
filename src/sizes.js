@@ -26,6 +26,17 @@ const TYPICAL_CM = {
   adj_mega_tripar: [22.5, 8.5, 22], adj_mega_tri_60: [60, 7, 9.6],
   sample_pad: [42, 28, 110], congas: [75, 40, 92], keyboard_stand: [95, 40, 95], stool: [36, 36, 52], music_stand: [50, 45, 120],
   stage_stairs: [100, 90, 140], power_strip: [45, 6, 4.5],
+  cable_trunk: [120, 60, 75], sennheiser_xsw: [20, 12.7, 15], sennheiser_xsw_handheld: [5.4, 25, 5.4], sennheiser_e945: [4.7, 18.6, 4.7],
+  sennheiser_e906: [5.5, 3.4, 13.4], shure_sm58: [5.1, 16.2, 5.1], shure_slxd_dual: [39.3, 15.2, 15], shure_slxd_handheld: [5.1, 25, 5.1],
+  shure_slxd_bodypack: [6.8, 2.6, 16], ev_zxa1: [28.2, 26.4, 45.7], allen_heath_ar2412: [48.3, 22, 13.7], allen_heath_ar84: [48.3, 22, 4.8],
+  allen_heath_ab168: [41.7, 18.9, 18.3], radial_prod2: [8.4, 12.7, 4.6], speaker_pole: [4, 4, 100], saxophone: [28, 16, 68],
+  flute: [67, 2.6, 2.6], accordion: [44, 22, 42], cajon: [30, 30, 48], upright_piano: [150, 60, 120],
+  pedalboard: [60, 32, 12], lighting_stand: [130, 130, 300], t_bar: [120, 6, 14], tv_stand: [125, 60, 185],
+  confidence_monitor: [75, 50, 45], camera_crane: [120, 500, 260], panasonic_ac90: [16, 35, 19.5], nikon_d610: [14.1, 15, 11.3],
+  truss_base: [60, 60, 9], truss_circle: [300, 300, 29], truss_totem: [60, 60, 200], stage_roof: [800, 600, 550],
+  foh_riser: [250, 250, 150], seating_row: [250, 55, 85], sofa: [210, 90, 82], bar_table: [70, 70, 110],
+  power_drop: [30, 34, 14], sdi_drum: [31, 31, 37], network_drum: [31, 31, 37], hand_truck: [50, 50, 120],
+  trolley: [60, 95, 95], pallet: [80, 120, 14.4], van: [200, 550, 250],
 }
 export function typicalSize(key) {
   const [w, d, h] = TYPICAL_CM[key] || [50, 50, 50]
