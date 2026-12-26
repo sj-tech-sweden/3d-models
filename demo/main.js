@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { BASE_MODELS, CASE_FRAME, PLAIN_BOX, groupOfModel, typicalSize } from '../src/index.js'
 import { createModelLibrary } from '../src/library.js'
+import { groupName, modelName } from '../src/names.js'
 import { createTextures } from '../src/textures.js'
 
 // ?theme=light or ?theme=dark opens the page in that theme.
@@ -16,7 +17,10 @@ document.body.classList.add(`body--${theme}`)
 const { textureFor } = createTextures(THREE)
 const textured = createModelLibrary(THREE, { mergeGeometries, textureFor })
 const plain = createModelLibrary(THREE, { mergeGeometries })
-const nameOf = key => key.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase())
+// ?lang=sv shows the Swedish names.
+const language = new URLSearchParams(location.search).get('lang') || 'en'
+const readable = (key, name) => (name === key ? key.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase()) : name)
+const nameOf = key => readable(key, modelName(key, language))
 
 // A scene with one model in it, and a camera that sees all of it from the front right.
 function stage(canvas) {
@@ -80,7 +84,7 @@ for (const key of [...BASE_MODELS.filter(one => one !== PLAIN_BOX), CASE_FRAME])
 for (const [group, keys] of groups) {
   const section = document.createElement('section')
   const title = document.createElement('h2')
-  title.textContent = nameOf(group)
+  title.textContent = readable(group, groupName(group, language))
   const models = document.createElement('div')
   models.className = 'models'
   models.append(...keys.map(card))
