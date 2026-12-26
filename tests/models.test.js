@@ -10,6 +10,17 @@ const RELEASED = `
   generator battery cable_reel cable_coil cable_ramp network_switch access_point toolbox ladder tape_roll roll
   column_speaker di_box condenser_mic headset_mic boundary_mic electric_guitar acoustic_guitar bass_guitar violin cello
   double_bass trumpet grand_piano ptz_camera truss_triangle truss_corner bench lectern
+  mic_stand_straight mic_stand_tripod mic_stand_tripod_boom radial_j48 behringer_di100 bodypack speaker_stand
+  yamaha_dxr10 yamaha_dxr12 yamaha_dxs12 yamaha_dxs15 allen_heath_gld80 allen_heath_cq18t allen_heath_qu16
+  adj_mega_tripar adj_mega_tri_60 sample_pad congas keyboard_stand stool music_stand stage_stairs power_strip
+  cable_trunk sennheiser_xsw sennheiser_xsw_handheld sennheiser_e945 sennheiser_e906 shure_sm58
+  shure_slxd_dual shure_slxd_handheld shure_slxd_bodypack ev_zxa1 allen_heath_ar2412 allen_heath_ar84
+  allen_heath_ab168 radial_prod2 speaker_pole saxophone flute accordion
+  cajon upright_piano pedalboard lighting_stand t_bar tv_stand
+  confidence_monitor camera_crane panasonic_ac90 nikon_d610 truss_base truss_circle
+  truss_totem stage_roof foh_riser seating_row sofa bar_table
+  power_drop sdi_drum network_drum hand_truck trolley pallet
+  van
 `.trim().split(/\s+/)
 
 // The outer box of a shape, per axis.

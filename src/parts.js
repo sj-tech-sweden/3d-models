@@ -114,3 +114,16 @@ export function standOrLie(w, d, h, build) {
     return { ...shape, x, y, z, sx: sides[0], sy: sides[1], sz: sides[2] }
   })
 }
+
+// The same shapes in another place, to build one model out of others.
+export const shift = (shapes, [dx, dy, dz]) => shapes.map((shape) => {
+  const move = ([x, y, z]) => [x + dx, y + dy, z + dz]
+  if (shape.form === 'bar') return { ...shape, from: move(shape.from), to: move(shape.to) }
+  if (shape.form === 'wedge') return { ...shape, x: shape.x + dx, side: shape.side.map(([y, z]) => [y + dy, z + dz]) }
+  if (shape.form === 'plate') {
+    const by = [dx, dy, dz]
+    const [a, b] = [0, 1, 2].filter(axis => axis !== shape.flat)
+    return { ...shape, outline: shape.outline.map(([u, v]) => [u + by[a], v + by[b]]), from: shape.from + by[shape.flat], to: shape.to + by[shape.flat] }
+  }
+  return { ...shape, x: shape.x + dx, y: shape.y + dy, z: shape.z + dz }
+})

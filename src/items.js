@@ -31,6 +31,7 @@ const ITEMS = {
   guitar_amp: item('guitar_amp'),
   keyboard: item('keyboard', 180),
   grand_piano: item('grand_piano', 270), // the keys to the left, as on the plan's icon
+  percussion_pad: item('sample_pad', 180),
   dj_rig: item('dj_controller', 180),
   laptop_tracks: item('laptop', 180),
   // microphones: on a plan, a microphone is where its stand is
@@ -61,6 +62,7 @@ const ITEMS = {
   iem_transmitter: item('wireless_receiver'),
   iem_station: item('wireless_receiver'),
   amp_rack: item('rack_case'),
+  power_drop: item('power_drop'),
   power_distro: item('power_distro'),
   network_switch: item('network_switch'),
   mixer: item('mixer', 180),

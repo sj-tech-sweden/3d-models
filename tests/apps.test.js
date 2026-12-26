@@ -44,7 +44,7 @@ describe('things on a plan', () => {
       mic_lavalier mic_boundary mic_clip wireless_handheld speaker speaker_main speaker_delay speaker_side speaker_sub
       speaker_column pa_speaker monitor floor_wedge stagebox stagebox_digital stagebox_drop split di wireless_receiver
       iem_transmitter iem_station amp_rack power_distro network_switch mixer camera camera_position projector switcher
-      movingLight staticLight ledFixture hazer
+      movingLight staticLight ledFixture hazer percussion_pad power_drop
     `.trim().split(/\s+/)))
   })
 })

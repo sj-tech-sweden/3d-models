@@ -29,27 +29,56 @@ function cableCoil(w, d, h) {
   return out
 }
 
-function cableReel(w, d, h) {
-  const r = Math.min(d * 0.46, h * 0.4)
-  const z = h * 0.08 + r
-  const tube = Math.min(w, d, h) * 0.035
-  const disc = (from, to, size, color, finish) => bar([from * w, 0, z], [to * w, 0, z], size * r, color, finish)
+// A plain drum like the Schill GT 310: all black plastic, and held by a frame on one side only. The frame's
+// feet go in under the drum and its grip over it. `sockets` are what is on the open side.
+function plainDrum(w, d, h, sockets) {
+  const r = Math.min(d / 2, h * 0.43)
+  const z = h * 0.03 + r
+  const tube = Math.min(w, d, h) * 0.03
+  const top = h - tube * 1.4
+  const foot = Math.min(d * 0.42, r * 0.85) - tube
+  const disc = (from, to, size, color) => bar([from * w, 0, z], [to * w, 0, z], size * r, color)
+  const frame = -w / 2 + tube
+  const bend = z + r * 0.8
   return [
-    disc(-0.32, -0.26, 1, '#d9822b'),
-    disc(0.26, 0.32, 1, '#d9822b'),
-    disc(-0.26, 0.26, 0.78, DARK),
-    ...[-0.2, -0.1, 0, 0.1, 0.2].map(at => disc(at - 0.035, at + 0.035, 0.84, '#33363b')),
-    disc(0.32, 0.36, 0.5, '#3a3d42'),
-    ...[[0, 0.25], [-0.22, -0.13], [0.22, -0.13]].map(([y, up]) => bar([w * 0.36, y * r, z + up * r], [w * 0.38, y * r, z + up * r], r * 0.14, TOUCH)), // sockets
-    disc(-0.42, 0.42, 0.1, METAL, 'metal'),
-    // The frame it turns in, with the handle on top.
+    disc(-0.36, -0.28, 1, '#26282c'), disc(0.3, 0.38, 1, '#26282c'),
+    disc(0.38, 0.39, 0.9, '#1c1d20'), disc(0.39, 0.41, 0.55, '#34373c'),
+    disc(-0.28, 0.3, 0.8, '#1c1d20'),
+    ...[-0.22, -0.13, -0.04, 0.05, 0.14, 0.23].map((at, i) => disc(at - 0.042, at + 0.042, i % 2 ? 0.88 : 0.86, '#2b2d31')),
+    bar([frame, 0, z], [-w * 0.36, 0, z], r * 0.24, DARK), // what it turns on
+    bar([frame, -foot, z], [frame, foot, z], tube, '#34373c'),
     ...[-1, 1].flatMap(side => [
-      bar([side * w * 0.42, -d / 2 + tube, tube], [side * w * 0.42, d / 2 - tube, tube], tube, METAL, 'metal'),
-      bar([side * w * 0.42, -d * 0.4, tube], [side * w * 0.42, 0, h - tube], tube, METAL, 'metal'),
-      bar([side * w * 0.42, d * 0.4, tube], [side * w * 0.42, 0, h - tube], tube, METAL, 'metal'),
+      bar([frame, side * foot, tube], [w * 0.4, side * foot, tube], tube, '#34373c'),
+      bar([frame, side * foot, tube], [frame, side * foot, z], tube, '#34373c'),
+      bar([frame, side * foot, z], [frame, side * foot * 0.62, bend], tube, '#34373c'),
+      bar([frame, side * foot * 0.62, bend], [0, side * foot * 0.5, top], tube, '#34373c'),
     ]),
-    bar([-w * 0.45, 0, h - tube], [w * 0.45, 0, h - tube], tube, METAL, 'metal'),
-    bar([-w * 0.16, 0, h - tube * 1.1], [w * 0.16, 0, h - tube * 1.1], tube * 1.1, DARK),
+    bar([0, -foot * 0.5, top], [0, foot * 0.5, top], tube * 1.35, DARK),
+    bar([w * 0.38, 0, z + r * 0.75], [w * 0.5, 0, z + r * 0.75], tube * 1.2, DARK), // the knob to wind with
+    ...sockets.map(([size, from, to, color, finish = 'plain', y = 0, up = 0]) => bar([w * from, y * r, z + up * r], [w * to, y * r, z + up * r], r * size, color, finish)),
+  ]
+}
+// With three power sockets, a small round BNC socket for video, or a network socket in a metal shell.
+const cableReel = (w, d, h) => plainDrum(w, d, h, [[0, 0.3], [-0.26, -0.16], [0.26, -0.16]].map(([y, up]) => [0.15, 0.41, 0.43, TOUCH, 'plain', y, up]))
+const sdiDrum = (w, d, h) => plainDrum(w, d, h, [[0.12, 0.41, 0.42, '#6a6e74'], [0.07, 0.42, 0.47, METAL, 'metal'], [0.03, 0.47, 0.475, '#e9d9a0', 'metal']])
+const networkDrum = (w, d, h) => plainDrum(w, d, h, [[0.17, 0.41, 0.44, METAL, 'metal'], [0.12, 0.44, 0.445, DARK], [0.05, 0.445, 0.45, TOUCH]])
+
+// Where the venue's power comes out on the floor: a rubber box with sockets and the end of its cable.
+function powerDrop(w, d, h) {
+  const rim = h * 0.12
+  const r = Math.min(w * 0.12, d * 0.16, h * 0.3)
+  const thin = Math.min(w, d, h) * 0.05
+  const front = d * 0.3
+  return [
+    box(0, d * 0.08, h * 0.46, w * 0.94, d * 0.72, h * 0.84, '#26282c'),
+    ...[rim / 2, h * 0.88].map(z => box(0, d * 0.08, z, w, d * 0.78, rim, DARK)),
+    ...[-0.3, 0, 0.3].flatMap((x, i) => [
+      bar([x * w, front, h * 0.46], [x * w, d * 0.485, h * 0.46], r, i === 1 ? '#c23b34' : '#2f6fb5'),
+      bar([x * w, d * 0.48, h * 0.46], [x * w, d / 2, h * 0.46], r * 0.72, DARK),
+    ]),
+    wedge(0, w * 0.2, [[-d * 0.06, h * 0.94], [d * 0.22, h * 0.94], [d * 0.22, h * 0.95], [-d * 0.06, h]], '#e0b020'),
+    ...arc(2, [0, -d * 0.36, thin], [w * 0.3, d * 0.14 - thin], thin, '#33363b', { pieces: 14 }),
+    bar([w * 0.3, -d * 0.36, thin], [w * 0.3, -d * 0.2, h * 0.3], thin, '#33363b'),
   ]
 }
 
@@ -133,4 +162,27 @@ function cableRamp(w, d, h) {
   return out
 }
 
-export const power = { power_distro: powerDistro, generator, battery, cable_reel: cableReel, cable_coil: cableCoil, cable_ramp: cableRamp }
+// Six sockets in a row and a switch with a light, lying along its longest side.
+function powerStrip(w, d, h) {
+  const along = w >= d ? 0 : 1
+  const [length, across] = along ? [d, w] : [w, d]
+  const at = (t, side = 0) => (along ? [side * across, t * length] : [t * length, side * across])
+  const piece = (t, z, long, wide, tall, color, finish) => box(...at(t), z, ...(along ? [wide * across, long * length] : [long * length, wide * across]), tall, color, finish)
+  const top = h * 0.88
+  const r = Math.min(length * 0.055, across * 0.36)
+  return [
+    piece(0, top / 2, 0.94, 1, top, '#2b2d31'),
+    ...[-0.485, 0.485].map(t => piece(t, top / 2, 0.03, 0.9, top * 0.9, DARK)),
+    ...Array.from({ length: 6 }, (_, i) => -0.3 + i * 0.135).flatMap(t => [
+      bar([...at(t), top], [...at(t), h * 0.95], r, '#6a6e74'),
+      bar([...at(t), h * 0.94], [...at(t), h * 0.96], r * 0.84, '#17181b'),
+      ...[-0.1, 0.1].map(side => bar([...at(t, side), h * 0.95], [...at(t, side), h * 0.97], r * 0.12, METAL, 'metal')),
+    ]),
+    piece(-0.42, h * 0.93, 0.05, 0.4, h * 0.1, '#e0564a', 'screen'),
+  ]
+}
+
+export const power = {
+  power_distro: powerDistro, generator, battery, cable_reel: cableReel, cable_coil: cableCoil, cable_ramp: cableRamp, power_strip: powerStrip,
+  power_drop: powerDrop, sdi_drum: sdiDrum, network_drum: networkDrum,
+}

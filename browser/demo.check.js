@@ -28,7 +28,7 @@ test('every model is drawn, without errors and without the internet', async ({ p
 
 test('a model can be seen in another size', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: /^Speaker/ }).click()
+  await page.locator('[data-model="speaker"]').click()
   const shot = () => page.locator('#view').screenshot()
   const before = await shot()
   await page.getByLabel('Width, cm').fill('150')
