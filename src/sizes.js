@@ -35,7 +35,7 @@ const TYPICAL_CM = {
   confidence_monitor: [75, 50, 45], camera_crane: [120, 500, 260], panasonic_ac90: [16, 35, 19.5], nikon_d610: [14.1, 15, 11.3],
   truss_base: [60, 60, 9], truss_circle: [300, 300, 29], truss_totem: [60, 60, 200], stage_roof: [800, 600, 550],
   foh_riser: [250, 250, 150], seating_row: [250, 55, 85], sofa: [210, 90, 82], bar_table: [70, 70, 110],
-  power_drop: [30, 34, 14], sdi_drum: [31, 31, 37], network_drum: [31, 31, 37], hand_truck: [50, 50, 120],
+  power_drop: [30, 34, 14], sdi_drum: [26.3, 31, 36.7], network_drum: [26.3, 31, 36.7], hand_truck: [50, 50, 120],
   trolley: [60, 95, 95], pallet: [80, 120, 14.4], van: [200, 550, 250],
 }
 export function typicalSize(key) {

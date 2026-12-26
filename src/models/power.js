@@ -29,41 +29,39 @@ function cableCoil(w, d, h) {
   return out
 }
 
-// `sockets` are what is on its side.
-function reel(w, d, h, { flange, cable, sockets }) {
-  const r = Math.min(d * 0.46, h * 0.4)
-  const z = h * 0.08 + r
-  const tube = Math.min(w, d, h) * 0.035
+// A plain drum like the Schill GT 310: solid black rubber that nearly reaches the floor, in a thin bent
+// steel tube with a grip on top. `sockets` are what is on its side.
+function rubberDrum(w, d, h, sockets) {
+  const r = Math.min(d / 2, h * 0.43)
+  const z = h * 0.03 + r
+  const tube = Math.min(w, d, h) * 0.018
+  const top = h - tube * 1.5
+  const foot = Math.min(d * 0.37, r * 0.76)
   const disc = (from, to, size, color, finish) => bar([from * w, 0, z], [to * w, 0, z], size * r, color, finish)
+  const side = w * 0.385
   return [
-    disc(-0.32, -0.26, 1, flange),
-    disc(0.26, 0.32, 1, flange),
-    disc(-0.26, 0.26, 0.78, DARK),
-    ...[-0.2, -0.1, 0, 0.1, 0.2].map(at => disc(at - 0.035, at + 0.035, 0.84, cable)),
-    disc(0.32, 0.36, 0.5, '#3a3d42'),
-    ...sockets((share, y, up, from, to, color, finish) => bar([w * from, y * r, z + up * r], [w * to, y * r, z + up * r], r * share, color, finish)),
-    disc(-0.42, 0.42, 0.1, METAL, 'metal'),
-    // The frame it turns in, with the handle on top.
-    ...[-1, 1].flatMap(side => [
-      bar([side * w * 0.42, -d / 2 + tube, tube], [side * w * 0.42, d / 2 - tube, tube], tube, METAL, 'metal'),
-      bar([side * w * 0.42, -d * 0.4, tube], [side * w * 0.42, 0, h - tube], tube, METAL, 'metal'),
-      bar([side * w * 0.42, d * 0.4, tube], [side * w * 0.42, 0, h - tube], tube, METAL, 'metal'),
+    ...[-1, 1].flatMap(sx => [
+      disc(sx * 0.25, sx * 0.32, 1, '#26282c'),
+      disc(sx * 0.32, sx * 0.33, 0.9, '#1c1d20'),
+      disc(sx * 0.33, sx * 0.345, 0.55, '#34373c'),
+      // The tube: along the floor, up on both sides of the hub and in under the grip.
+      bar([sx * side, -foot, tube], [sx * side, foot, tube], tube, METAL, 'metal'),
+      ...[-1, 1].map(sy => bar([sx * side, sy * foot, tube], [sx * side, sy * foot * 0.16, top - h * 0.03], tube, METAL, 'metal')),
+      ...[-1, 1].map(sy => bar([sx * side, sy * foot * 0.16, top - h * 0.03], [sx * w * 0.22, 0, top], tube, METAL, 'metal')),
+      bar([sx * side, -foot * 0.55, z], [sx * side, foot * 0.55, z], tube, METAL, 'metal'),
     ]),
-    bar([-w * 0.45, 0, h - tube], [w * 0.45, 0, h - tube], tube, METAL, 'metal'),
-    bar([-w * 0.16, 0, h - tube * 1.1], [w * 0.16, 0, h - tube * 1.1], tube * 1.1, DARK),
+    disc(-0.25, 0.25, 0.8, '#1c1d20'),
+    ...[-0.2, -0.12, -0.04, 0.04, 0.12, 0.2].map((at, i) => disc(at - 0.036, at + 0.036, i % 2 ? 0.88 : 0.86, '#2b2d31')),
+    disc(-0.4, 0.4, 0.07, METAL, 'metal'),
+    bar([-w * 0.22, 0, top], [w * 0.22, 0, top], tube * 1.5, DARK),
+    bar([-w * 0.33, 0, z + r * 0.72], [-w * 0.5, 0, z + r * 0.72], tube * 1.6, DARK), // the knob to wind with
+    ...sockets.map(([size, from, to, color, finish = 'plain', y = 0, up = -0.3]) => bar([w * from, y * r, z + up * r], [w * to, y * r, z + up * r], r * size, color, finish)),
   ]
 }
-
-const cableReel = (w, d, h) => reel(w, d, h, {
-  flange: '#d9822b', cable: '#33363b', sockets: put => [[0, 0.25], [-0.22, -0.13], [0.22, -0.13]].map(([y, up]) => put(0.14, y, up, 0.36, 0.38, TOUCH)),
-})
-// Black rubber drums. The video one has a small round BNC socket, the network one a socket in a metal shell.
-const sdiDrum = (w, d, h) => reel(w, d, h, {
-  flange: '#26282c', cable: '#2f6b4f', sockets: put => [put(0.13, 0, 0.27, 0.36, 0.365, '#6a6e74'), put(0.07, 0, 0.27, 0.36, 0.4, METAL, 'metal'), put(0.03, 0, 0.27, 0.39, 0.405, '#e9d9a0', 'metal')],
-})
-const networkDrum = (w, d, h) => reel(w, d, h, {
-  flange: '#26282c', cable: '#33363b', sockets: put => [put(0.17, 0, 0.25, 0.36, 0.385, METAL, 'metal'), put(0.12, 0, 0.25, 0.38, 0.39, DARK), put(0.05, 0, 0.25, 0.385, 0.395, TOUCH)],
-})
+// With three power sockets, a small round BNC socket for video, or a network socket in a metal shell.
+const cableReel = (w, d, h) => rubberDrum(w, d, h, [[0, 0.36], [-0.3, -0.24], [0.3, -0.24]].map(([y, up]) => [0.15, 0.345, 0.36, TOUCH, 'plain', y, up]))
+const sdiDrum = (w, d, h) => rubberDrum(w, d, h, [[0.12, 0.345, 0.35, '#6a6e74'], [0.07, 0.35, 0.4, METAL, 'metal'], [0.03, 0.4, 0.405, '#e9d9a0', 'metal']])
+const networkDrum = (w, d, h) => rubberDrum(w, d, h, [[0.17, 0.345, 0.37, METAL, 'metal'], [0.12, 0.37, 0.375, DARK], [0.05, 0.375, 0.38, TOUCH]])
 
 // Where the venue's power comes out on the floor: a rubber box with sockets and the end of its cable.
 function powerDrop(w, d, h) {

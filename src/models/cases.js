@@ -130,7 +130,7 @@ export function rackUnit(w, d, h) {
   ]
 }
 
-// On wheels and without its lid, so that the coiled cables in it show.
+// On wheels and without its lid, so that the coiled black cables in it show.
 function cableTrunk(w, d, h) {
   const { lift, parts } = castors(w, d, h)
   const body = h - lift
@@ -139,7 +139,7 @@ function cableTrunk(w, d, h) {
   const floor = lift + body * 0.84
   const r = Math.min(w * 0.11, d * 0.2)
   const thick = Math.min(r * 0.22, body * 0.05)
-  const colors = ['#33363b', '#2f5f9e', '#d9822b', '#33363b', '#c23b34', '#2f6b4f']
+  const colors = ['#33363b', '#26282c', '#2b2d31', '#2b2d31', '#33363b', '#26282c']
   return [
     ...parts,
     box(0, 0, lift + (floor - lift) / 2 + inset, w - 2.6 * inset, d - 2.6 * inset, floor - lift - 2 * inset, LAMINATE, 'laminate'),
