@@ -68,5 +68,5 @@ together with Stockwire Rental.
 release-please keeps a release pull request open. Merging it creates the release and publishes the package to npm.
 
 Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token to store.
-It is set up once, after the first version has been published by hand: on npmjs.com, open the package settings and
-add `sj-tech-sweden/3d-models` with the workflow `release.yml`.
+It is set up once, after 0.1.0 has been published by hand and before the first release pull request (0.2.0) is merged:
+on npmjs.com, open the package settings and add `sj-tech-sweden/3d-models` with the workflow `release.yml`.
