@@ -1,4 +1,4 @@
-import { METAL, DARK, clamp, box, ball, bar, wedge, lengthwise, arc } from '../parts.js'
+import { METAL, DARK, CABINET, clamp, box, ball, bar, wedge, lengthwise, arc } from '../parts.js'
 
 // Box truss along its longest side: four chords and a zigzag of braces on each face.
 function truss(w, d, h) {
@@ -307,7 +307,70 @@ function lectern(w, d, h) {
   ]
 }
 
+// The sheets lean back towards the audience: the musician sits behind it, as at a lectern.
+function musicStand(w, d, h) {
+  const r = Math.min(w, d) * 0.02
+  const low = h * 0.74
+  const thin = h * 0.012
+  const desk = [[-d * 0.12, low], [d * 0.12, h - thin]]
+  const sheet = (x, wide, from, to, before, color) => {
+    const at = t => [desk[0][0] + (desk[1][0] - desk[0][0]) * t - before, desk[0][1] + (desk[1][1] - desk[0][1]) * t]
+    const [a, b] = [at(from), at(to)]
+    return wedge(x, wide, [a, [a[0] + thin, a[1]], [b[0] + thin, b[1]], b], color)
+  }
+  return [
+    ...[90, 210, 330].map(angle => (angle * Math.PI) / 180).map(angle => bar([0, 0, h * 0.16], [Math.cos(angle) * (w * 0.42 - r), Math.sin(angle) * (d * 0.48 - r), r], r, CABINET)),
+    bar([0, 0, h * 0.1], [0, 0, h * 0.5], r * 1.3, CABINET),
+    bar([0, 0, h * 0.5], [0, 0, h * 0.86], r, METAL, 'metal'),
+    sheet(0, w, 0, 1, 0, '#22252a'),
+    ...[-1, 1].map(side => sheet(side * w * 0.22, w * 0.4, 0.06, 0.92, thin * 0.6, '#f2f4f6')),
+    box(0, -d * 0.16, low + thin / 2, w, d * 0.1, thin, '#22252a'), // the ledge
+  ]
+}
+
+// A round seat on three legs, for a drummer or a pianist.
+function stool(w, d, h) {
+  const seat = Math.min(w, d) / 2
+  const r = seat * 0.07
+  const thick = Math.min(h * 0.16, seat * 0.5)
+  return [
+    ...[90, 210, 330].map(angle => (angle * Math.PI) / 180).flatMap(angle => [
+      bar([0, 0, h * 0.42], [Math.cos(angle) * (seat - r * 2), Math.sin(angle) * (seat - r * 2), r * 1.4], r, METAL, 'metal'),
+      ball(Math.cos(angle) * (seat - r * 2), Math.sin(angle) * (seat - r * 2), r * 1.4, r * 2.8, r * 2.8, r * 2.8, DARK),
+    ]),
+    bar([0, 0, h * 0.2], [0, 0, h - thick], r * 1.5, METAL, 'metal'),
+    bar([0, 0, h - thick], [0, 0, h - thick * 0.3], seat * 0.94, DARK, 'plain', seat),
+    bar([0, 0, h - thick * 0.3], [0, 0, h], seat, '#2b2d31', 'plain', seat * 0.86),
+  ]
+}
+
+// Up to a stage: the lowest step is at the front, and a rail follows each side when there is room for it
+// above the highest step.
+function stageStairs(w, d, h) {
+  const rail = h > d * 1.25
+  const top = rail ? h * 0.55 : h
+  const steps = clamp(Math.round(top / 19), 2, 8)
+  const [rise, run] = [top / steps, d / steps]
+  const thick = Math.min(rise * 0.2, 4)
+  const side = Math.min(w * 0.03, 4)
+  const r = Math.min(side * 0.5, d * 0.03)
+  return [
+    ...Array.from({ length: steps }, (_, i) => box(0, d / 2 - run * (i + 0.53), rise * (i + 1) - thick / 2, w - 2 * side, run * 0.94, thick, '#6f5a45', 'laminate')),
+    ...Array.from({ length: steps }, (_, i) => box(0, d / 2 - run * i - run * 0.03, rise * (i + 1) - thick / 2, w - 2 * side, run * 0.06, thick, '#d9a21b')), // the edge
+    ...[-1, 1].flatMap(sx => [
+      wedge(sx * (w - side) / 2, side, [[-d / 2 + run * 0.1, 0], [d / 2, 0], [d / 2, rise], [-d / 2 + run * 0.1, top]], METAL, 'metal'),
+      box(sx * (w - side) / 2, -d / 2 + run * 0.1, top / 2, side, run * 0.2, top, METAL, 'metal'),
+      ...(rail ? [
+        bar([sx * (w - side) / 2, d / 2 - r, rise * 0.9], [sx * (w - side) / 2, d / 2 - r, h - top + rise * 0.5], r, METAL, 'metal'),
+        bar([sx * (w - side) / 2, -d / 2 + r, top * 0.9], [sx * (w - side) / 2, -d / 2 + r, h - r], r, METAL, 'metal'),
+        bar([sx * (w - side) / 2, d / 2 - r, h - top + rise * 0.5], [sx * (w - side) / 2, -d / 2 + r, h - r], r, METAL, 'metal'),
+      ] : []),
+    ]),
+  ]
+}
+
 export const stage = {
   truss, chain_hoist: chainHoist, clamp: pipeClamp, shackle, stage_deck: stageDeck, stage_leg: stageLeg, drape, barrier, tripod,
-  truss_triangle: triangularTruss, truss_corner: trussCorner, table, chair, bench, lectern,
+  truss_triangle: triangularTruss, truss_corner: trussCorner, table, chair, stool, bench, lectern,
+  music_stand: musicStand, stage_stairs: stageStairs,
 }

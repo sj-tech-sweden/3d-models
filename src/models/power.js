@@ -133,4 +133,24 @@ function cableRamp(w, d, h) {
   return out
 }
 
-export const power = { power_distro: powerDistro, generator, battery, cable_reel: cableReel, cable_coil: cableCoil, cable_ramp: cableRamp }
+// Six sockets in a row and a switch with a light, lying along its longest side.
+function powerStrip(w, d, h) {
+  const along = w >= d ? 0 : 1
+  const [length, across] = along ? [d, w] : [w, d]
+  const at = (t, side = 0) => (along ? [side * across, t * length] : [t * length, side * across])
+  const piece = (t, z, long, wide, tall, color, finish) => box(...at(t), z, ...(along ? [wide * across, long * length] : [long * length, wide * across]), tall, color, finish)
+  const top = h * 0.88
+  const r = Math.min(length * 0.055, across * 0.36)
+  return [
+    piece(0, top / 2, 0.94, 1, top, '#2b2d31'),
+    ...[-0.485, 0.485].map(t => piece(t, top / 2, 0.03, 0.9, top * 0.9, DARK)),
+    ...Array.from({ length: 6 }, (_, i) => -0.3 + i * 0.135).flatMap(t => [
+      bar([...at(t), top], [...at(t), h * 0.95], r, '#6a6e74'),
+      bar([...at(t), h * 0.94], [...at(t), h * 0.96], r * 0.84, '#17181b'),
+      ...[-0.1, 0.1].map(side => bar([...at(t, side), h * 0.95], [...at(t, side), h * 0.97], r * 0.12, METAL, 'metal')),
+    ]),
+    piece(-0.42, h * 0.93, 0.05, 0.4, h * 0.1, '#e0564a', 'screen'),
+  ]
+}
+
+export const power = { power_distro: powerDistro, generator, battery, cable_reel: cableReel, cable_coil: cableCoil, cable_ramp: cableRamp, power_strip: powerStrip }

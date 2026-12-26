@@ -280,8 +280,53 @@ function lightingDesk(w, d, h) {
   return out
 }
 
+// ADJ Mega Tripar: a flat black lamp with five lenses, one in the middle, in a double bracket that
+// also makes it stand.
+function adjMegaTripar(w, d, h) {
+  const arm = Math.min(w * 0.03, h * 0.03)
+  const r = Math.min(w / 2 - 2.2 * arm, h * 0.44)
+  const z = h * 0.02 + r
+  const lens = (x, up) => [
+    bar([x, d * 0.3, up], [x, d * 0.39, up], r * 0.25, METAL, 'metal'),
+    bar([x, d * 0.36, up], [x, d * 0.4, up], r * 0.21, LENS, 'screen'),
+  ]
+  return [
+    bar([0, -d * 0.36, z], [0, d * 0.34, z], r * 0.9, '#1f2124', 'plain', r),
+    bar([0, d * 0.34, z], [0, d * 0.36, z], r * 0.93, DARK),
+    ...[[0, 0], [0.58, 0], [-0.58, 0], [0, 0.58], [0, -0.58]].flatMap(([x, up]) => lens(x * r, z + up * r)),
+    box(0, -d * 0.38, z, r * 1.1, d * 0.06, r * 0.6, '#4a4d52', 'metal'), // the display and the sockets
+    ...[-1, 1].flatMap(side => [
+      bar([side * r * 0.9, 0, z], [side * (w / 2 - arm * 0.1), 0, z], arm * 1.4, DARK),
+      ...[-1, 1].map(lean => bar([side * (w / 2 - arm), 0, z], [side * (w / 2 - arm), lean * (d / 2 - arm), h - arm], arm * 0.8, '#34373c')),
+    ]),
+    ...[-1, 1].map(lean => bar([-w / 2 + arm, lean * (d / 2 - arm), h - arm], [w / 2 - arm, lean * (d / 2 - arm), h - arm], arm * 0.8, '#34373c')),
+  ]
+}
+
+// ADJ Mega Tri 60: a short bar with nine lenses in a row, on two small brackets.
+function adjMegaTri60(w, d, h) {
+  const foot = h * 0.18
+  const z = (foot + h) / 2
+  const tall = h - foot
+  const step = (w * 0.92) / 9
+  const r = Math.min(step, tall * 0.8) * 0.44
+  return [
+    box(0, -d * 0.05, z, w * 0.97, d * 0.8, tall, '#1f2124', 'metal'),
+    ...[-1, 1].map(side => box(side * w * 0.49, -d * 0.05, z, w * 0.02, d * 0.84, tall * 0.98, '#4a4d52')),
+    box(0, d * 0.37, z, w * 0.95, d * 0.04, tall * 0.86, DARK),
+    ...Array.from({ length: 9 }, (_, i) => -w * 0.46 + step * (i + 0.5)).flatMap((x, i) => [
+      bar([x, d * 0.38, z], [x, d * 0.44, z], r, METAL, 'metal'),
+      bar([x, d * 0.42, z], [x, d * 0.46, z], r * 0.84, ['#e0564a', '#58b36b', '#4f86d9'][i % 3], 'screen'),
+    ]),
+    ...[-1, 1].flatMap(side => [
+      box(side * w * 0.36, 0, foot * 0.15, w * 0.05, d, foot * 0.3, METAL, 'metal'),
+      box(side * w * 0.36, 0, foot * 0.6, w * 0.04, d * 0.3, foot * 0.8, METAL, 'metal'),
+    ]),
+  ]
+}
+
 export const lighting = {
   lighting_desk: lightingDesk, moving_head: movingHead, moving_wash: movingWash, par_light: parLight, profile_spot: profileSpot,
   fresnel, panel_light: panelLight, led_bar: ledBar, blinder, strobe, follow_spot: followSpot, laser, mirror_ball: mirrorBall,
-  lamp_bulb: lampBulb,
+  lamp_bulb: lampBulb, adj_mega_tripar: adjMegaTripar, adj_mega_tri_60: adjMegaTri60,
 }

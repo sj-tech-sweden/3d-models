@@ -19,6 +19,13 @@ const TYPICAL_CM = {
   double_bass: [66, 50, 182], trumpet: [16, 13, 48], grand_piano: [150, 170, 102],
   bench: [180, 40, 46], lectern: [60, 48, 118], truss_triangle: [200, 29, 26], truss_corner: [60, 60, 29], ptz_camera: [17, 17, 18],
   power_distro: [45, 30, 45], cable_reel: [34, 30, 42], cable_coil: [36, 36, 8], cable_ramp: [90, 50, 7],
+  radial_j48: [8.4, 12.7, 4.8], behringer_di100: [15, 13, 6], bodypack: [6.5, 2.5, 18], speaker_stand: [110, 110, 140],
+  mic_stand_straight: [26, 26, 150], mic_stand_tripod: [60, 60, 150], mic_stand_tripod_boom: [60, 110, 170],
+  yamaha_dxr10: [30.5, 31, 50.2], yamaha_dxr12: [36.2, 35, 60.1], yamaha_dxs12: [40, 57, 56.7], yamaha_dxs15: [48, 61.4, 61.1],
+  allen_heath_gld80: [73, 57.7, 15.9], allen_heath_cq18t: [34.6, 24.2, 8.8], allen_heath_qu16: [44, 50, 18.6],
+  adj_mega_tripar: [22.5, 8.5, 22], adj_mega_tri_60: [60, 7, 9.6],
+  sample_pad: [42, 28, 110], congas: [75, 40, 92], keyboard_stand: [95, 40, 95], stool: [36, 36, 52], music_stand: [50, 45, 120],
+  stage_stairs: [100, 90, 140], power_strip: [45, 6, 4.5],
 }
 export function typicalSize(key) {
   const [w, d, h] = TYPICAL_CM[key] || [50, 50, 50]

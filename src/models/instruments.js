@@ -4,7 +4,34 @@ const WOOD = '#8a4b2a'
 const EBONY = '#1d1a19'
 const BRASS = '#d0a544'
 
+// Two crossed frames that something flat lies on, seen from the player.
+function crossStand(w, d, h) {
+  const r = Math.min(w * 0.012, d * 0.05, h * 0.025)
+  const foot = d / 2 - r
+  return [
+    ...[-1, 1].flatMap(lean => [
+      bar([lean * r * 1.2, -lean * foot * 0.8, r * 3], [lean * r * 1.2, lean * foot * 0.8, h - r * 3], r * 1.2, CABINET),
+      ...[[r, -0.8], [h - r * 2, 0.8]].map(([z, y]) => bar([-w / 2 + r, lean * y * foot, z + r * 0.5], [w / 2 - r, lean * y * foot, z + r * 0.5], r, z === r ? DARK : CABINET)),
+      bar([lean * r * 1.2, -lean * foot * 0.8, r], [lean * r * 1.2, -lean * foot * 0.8, r * 3.1], r, CABINET),
+      bar([lean * r * 1.2, lean * foot * 0.8, h - r * 3.1], [lean * r * 1.2, lean * foot * 0.8, h - r], r, CABINET),
+    ]),
+    bar([-r * 4, 0, h / 2], [r * 4, 0, h / 2], r * 2, METAL, 'metal'),
+  ]
+}
+
+// Moves shapes up, to put something on a stand.
+const raise = (shapes, up) => shapes.map(shape => (shape.form === 'bar'
+  ? { ...shape, from: [shape.from[0], shape.from[1], shape.from[2] + up], to: [shape.to[0], shape.to[1], shape.to[2] + up] }
+  : { ...shape, z: shape.z + up }))
+
+// With a height that is too much for the keys alone, it is on its stand.
 function keyboard(w, d, h) {
+  if (h <= Math.max(w * 0.4, d)) return keys(w, d, h)
+  const top = Math.min(w * 0.1, h * 0.14)
+  return [...crossStand(w * 0.7, d, h - top), ...raise(keys(w, d, top), h - top)]
+}
+
+function keys(w, d, h) {
   const deck = h * 0.7
   const white = clamp(Math.round(w / 2.4), 14, 52)
   const step = (w * 0.94) / white
@@ -239,7 +266,49 @@ function grandPiano(w, d, h) {
   return out
 }
 
+// Eight pads to hit, on a stand when it is higher than the pads alone.
+function samplePad(w, d, h) {
+  const onStand = h > Math.max(w, d)
+  const top = onStand ? Math.min(h * 0.12, Math.min(w, d) * 0.3) : h
+  const z = h - top
+  const body = top * 0.8
+  const r = Math.min(w, d) * 0.03
+  return [
+    ...(onStand ? [
+      bar([0, 0, h * 0.18], [0, 0, z], r, METAL, 'metal'),
+      ...[90, 210, 330].map(angle => (angle * Math.PI) / 180).map(angle => bar([0, 0, h * 0.2], [Math.cos(angle) * (w * 0.46 - r), Math.sin(angle) * (d * 0.46 - r), r], r * 0.8, METAL, 'metal')),
+    ] : []),
+    box(0, 0, z + body / 2, w, d, body, CABINET),
+    box(0, -d * 0.4, z + body + top * 0.03, w * 0.3, d * 0.12, top * 0.06, TOUCH, 'screen'),
+    ...[-0.38, -0.26, 0.26, 0.38].map(x => bar([x * w, -d * 0.4, z + body], [x * w, -d * 0.4, z + top * 0.95], Math.min(w * 0.025, d * 0.04), METAL, 'metal')),
+    ...[0, 1].flatMap(row => [0, 1, 2, 3].map(i => box(w * (-0.36 + i * 0.24), d * (-0.12 + row * 0.38), z + body + top * 0.05, w * 0.21, d * 0.33, top * 0.1, '#4a4d52'))),
+    ...[0, 1].flatMap(row => [0, 1, 2, 3].map(i => box(w * (-0.36 + i * 0.24), d * (-0.265 + row * 0.38), z + body + top * 0.105, w * 0.17, d * 0.02, top * 0.02, row ? '#e0564a' : '#d9822b', 'screen'))),
+  ]
+}
+
+// Two drums side by side, each in a basket with legs.
+function congas(w, d, h) {
+  const r = Math.min(w * 0.22, d * 0.44)
+  const drum = (x, size, shell) => {
+    const at = z => [x, 0, z * h]
+    const wide = r * size
+    return [
+      bar(at(0.16), at(0.5), wide * 0.6, shell, 'plain', wide * 0.95),
+      bar(at(0.5), at(0.92), wide * 0.95, shell, 'plain', wide * 0.8),
+      bar(at(0.92), at(0.97), wide * 0.86, METAL, 'metal'),
+      bar(at(0.97), at(1), wide * 0.8, '#e6d9bd'),
+      bar(at(0.5), at(0.53), wide, METAL, 'metal'),
+      ...[45, 135, 225, 315].map(angle => (angle * Math.PI) / 180).flatMap(angle => [
+        bar([x + Math.cos(angle) * wide * 0.95, Math.sin(angle) * wide * 0.95, wide * 0.05], [x + Math.cos(angle) * wide * 0.95, Math.sin(angle) * wide * 0.95, h * 0.52], wide * 0.05, METAL, 'metal'),
+        bar([x + Math.cos(angle) * wide * 0.84, Math.sin(angle) * wide * 0.84, h * 0.78], [x + Math.cos(angle) * wide * 0.84, Math.sin(angle) * wide * 0.84, h * 0.94], wide * 0.035, METAL, 'metal'),
+      ]),
+    ]
+  }
+  return [...drum(-w / 2 + r, 1, '#a65a2a'), ...drum(w / 2 - r, 0.92, '#a65a2a')]
+}
+
 export const instruments = {
   electric_guitar: electricGuitar, acoustic_guitar: acousticGuitar, bass_guitar: bassGuitar, guitar_amp: guitarAmp,
-  drum_kit: drumKit, keyboard, grand_piano: grandPiano, violin, cello, double_bass: doubleBass, trumpet,
+  drum_kit: drumKit, keyboard, grand_piano: grandPiano, violin, cello, double_bass: doubleBass, trumpet, congas,
+  sample_pad: samplePad, keyboard_stand: crossStand,
 }

@@ -31,6 +31,7 @@ const ITEMS = {
   guitar_amp: item('guitar_amp'),
   keyboard: item('keyboard', 180),
   grand_piano: item('grand_piano', 270), // the keys to the left, as on the plan's icon
+  percussion_pad: item('sample_pad', 180),
   dj_rig: item('dj_controller', 180),
   laptop_tracks: item('laptop', 180),
   // microphones: on a plan, a microphone is where its stand is

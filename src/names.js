@@ -17,7 +17,10 @@ const MODELS = {
   dj_controller: { en: 'DJ controller', sv: 'DJ-kontroller' },
   stage_box: { en: 'Stage box', sv: 'Stagebox' },
   microphone: { en: 'Microphone', sv: 'Mikrofon' },
-  mic_stand: { en: 'Microphone stand', sv: 'Mikrofonstativ' },
+  mic_stand: { en: 'Microphone stand, round base with boom', sv: 'Mikrofonstativ, rund fot med bom' },
+  mic_stand_straight: { en: 'Microphone stand, round base, no boom', sv: 'Mikrofonstativ, rund fot, utan bom' },
+  mic_stand_tripod: { en: 'Microphone stand, tripod, no boom', sv: 'Mikrofonstativ, trefot, utan bom' },
+  mic_stand_tripod_boom: { en: 'Microphone stand, tripod with boom', sv: 'Mikrofonstativ, trefot med bom' },
   wireless_receiver: { en: 'Wireless receiver', sv: 'Trådlös mottagare' },
   audio_interface: { en: 'Audio interface', sv: 'Ljudkort' },
   headphones: { en: 'Headphones', sv: 'Hörlurar' },
@@ -27,6 +30,17 @@ const MODELS = {
   condenser_mic: { en: 'Condenser microphone', sv: 'Kondensatormikrofon' },
   headset_mic: { en: 'Headset microphone', sv: 'Headsetmikrofon' },
   boundary_mic: { en: 'Boundary microphone', sv: 'Gränsskiktsmikrofon' },
+  bodypack: { en: 'Bodypack', sv: 'Bältessändare eller -mottagare' },
+  speaker_stand: { en: 'Speaker stand', sv: 'Högtalarstativ' },
+  radial_j48: { en: 'Radial J48', sv: 'Radial J48' },
+  behringer_di100: { en: 'Behringer DI100', sv: 'Behringer DI100' },
+  yamaha_dxr10: { en: 'Yamaha DXR10', sv: 'Yamaha DXR10' },
+  yamaha_dxr12: { en: 'Yamaha DXR12', sv: 'Yamaha DXR12' },
+  yamaha_dxs12: { en: 'Yamaha DXS12', sv: 'Yamaha DXS12' },
+  yamaha_dxs15: { en: 'Yamaha DXS15', sv: 'Yamaha DXS15' },
+  allen_heath_gld80: { en: 'Allen & Heath GLD-80', sv: 'Allen & Heath GLD-80' },
+  allen_heath_cq18t: { en: 'Allen & Heath CQ-18T', sv: 'Allen & Heath CQ-18T' },
+  allen_heath_qu16: { en: 'Allen & Heath Qu-16', sv: 'Allen & Heath Qu-16' },
 
   // instruments
   electric_guitar: { en: 'Electric guitar', sv: 'Elgitarr' },
@@ -40,6 +54,9 @@ const MODELS = {
   cello: { en: 'Cello', sv: 'Cello' },
   double_bass: { en: 'Double bass', sv: 'Kontrabas' },
   trumpet: { en: 'Trumpet', sv: 'Trumpet' },
+  congas: { en: 'Congas', sv: 'Congas' },
+  sample_pad: { en: 'Sample pad', sv: 'Samplingspad' },
+  keyboard_stand: { en: 'Keyboard stand', sv: 'Keyboardstativ' },
 
   // lighting
   lighting_desk: { en: 'Lighting desk', sv: 'Ljusbord' },
@@ -56,6 +73,8 @@ const MODELS = {
   laser: { en: 'Laser', sv: 'Laser' },
   mirror_ball: { en: 'Mirror ball', sv: 'Spegelboll' },
   lamp_bulb: { en: 'Lamp bulb', sv: 'Glödlampa' },
+  adj_mega_tripar: { en: 'ADJ Mega Tripar', sv: 'ADJ Mega Tripar' },
+  adj_mega_tri_60: { en: 'ADJ Mega Tri 60', sv: 'ADJ Mega Tri 60' },
 
   // effects
   hazer: { en: 'Haze or smoke machine', sv: 'Haze- eller rökmaskin' },
@@ -89,6 +108,9 @@ const MODELS = {
   chair: { en: 'Chair', sv: 'Stol' },
   bench: { en: 'Bench', sv: 'Bänk' },
   lectern: { en: 'Lectern', sv: 'Talarstol' },
+  stool: { en: 'Stool', sv: 'Pall' },
+  music_stand: { en: 'Music stand', sv: 'Notställ' },
+  stage_stairs: { en: 'Stage stairs', sv: 'Scentrappa' },
 
   // power
   power_distro: { en: 'Power distribution box', sv: 'Eldistributionslåda' },
@@ -97,6 +119,7 @@ const MODELS = {
   cable_reel: { en: 'Cable reel', sv: 'Kabelvinda' },
   cable_coil: { en: 'Coiled cable', sv: 'Upprullad kabel' },
   cable_ramp: { en: 'Cable ramp', sv: 'Kabelbrygga' },
+  power_strip: { en: 'Power strip', sv: 'Grenuttag' },
 
   // network
   network_switch: { en: 'Network switch', sv: 'Nätverksswitch' },
