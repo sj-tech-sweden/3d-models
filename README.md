@@ -1,1 +1,72 @@
-# 3d-models
+# SJ Tech 3D models
+
+3D models of event equipment for [Stockwire Rental](https://github.com/sj-tech-sweden/stockwire-rental) and
+[Stagewire](https://github.com/sj-tech-sweden/stagewire): flight cases, speakers, lights, truss and more. They are
+built from simple shapes at the real size of the thing, so there are no model files to load.
+
+```bash
+npm install @sj-tech-sweden/3d-models three
+```
+
+## What is in it
+
+| Import | What it is |
+| --- | --- |
+| `@sj-tech-sweden/3d-models` | The models: their names, groups, usual sizes and shapes. Doesn't need three.js |
+| `@sj-tech-sweden/3d-models/library` | Turns the models and uploaded `.glb` files into three.js meshes |
+| `@sj-tech-sweden/3d-models/textures` | Paints the surfaces of laminate, metal and grille |
+
+Run `npm run demo` to see every model.
+
+## Use it
+
+```js
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { createModelLibrary } from '@sj-tech-sweden/3d-models/library'
+import { createTextures } from '@sj-tech-sweden/3d-models/textures'
+
+const textures = createTextures(THREE)
+const library = createModelLibrary(THREE, {
+  mergeGeometries,
+  textureFor: textures.textureFor, // leave out for plain colours
+  loadFile: id => fetchTheFile(id), // for uploaded .glb files, as an ArrayBuffer
+  onChange: () => drawAgain(), // a file has loaded
+})
+
+const speaker = library.objectFor({ base: 'speaker', sx: 36, sy: 35, sz: 60 })
+if (speaker) scene.add(speaker) // null means: draw a box
+```
+
+- Sizes are centimetres: `sx` is the width, `sy` the depth and `sz` the height.
+- The object has its centre at its origin and its front towards +z. Scale and turn it in the app if the app uses
+  metres or another front.
+- `turn` (0, 90, 180 or 270) turns the model inside the item. `fileId` draws an uploaded file, with `fit` as `contain` or
+  `stretch`. Until the file has loaded, `base` is drawn.
+- To draw many of the same thing, use `templateFor` and `placement` with an `InstancedMesh`.
+- `look(material, role)` lets the app make things see-through or highlighted.
+- Call `library.dispose()` and `textures.dispose()` when the view closes. Don't dispose of the meshes yourself: they are
+  shared, and have `userData.shared`.
+
+The names shown to users, their translations and the rules for which product gets which model belong in the apps.
+
+## Add a model
+
+1. Write a function in the file of its group in `src/models/`, and add it to the list at the bottom of the file. It gets
+   the width, depth and height, and gives a list of shapes from `src/parts.js`. The top of `src/index.js` explains the
+   coordinates.
+2. Give it a usual size in `TYPICAL_CM` in `src/index.js`, and add its name to `RELEASED` in `tests/models.test.js`.
+3. Look at it in `npm run demo`, also in odd sizes.
+4. Run `npm run check` and `npm run check:browser`. The first time, run `npx playwright install chromium`.
+5. After the release, add its name in English and Swedish in Stockwire Rental (`inventory.models.base_<name>`).
+
+An app that has an older version of this package draws a box for a model it doesn't know. So update Stagewire
+together with Stockwire Rental.
+
+## Release
+
+release-please keeps a release pull request open. Merging it creates the release and publishes the package to npm.
+
+Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token to store.
+It is set up once, after the first version has been published by hand: on npmjs.com, open the package settings and
+add `sj-tech-sweden/3d-models` with the workflow `release.yml`.
