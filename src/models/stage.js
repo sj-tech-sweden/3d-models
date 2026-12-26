@@ -254,11 +254,11 @@ function chair(w, d, h) {
 
 export function tripod(w, d, h) {
   const pole = clamp(Math.min(w, d) * 0.03, 0.3, 2.5)
-  const out = [bar([0, 0, h * 0.12], [0, 0, h], pole, DARK), bar([0, 0, h * 0.4], [0, 0, h * 0.46], pole * 1.7, METAL, 'metal')]
+  const out = [bar([0, 0, h * 0.12], [0, 0, h], pole, DARK), bar([0, 0, h * 0.4], [0, 0, h * 0.46], pole * 1.7, CABINET)]
   for (const angle of [90, 210, 330]) {
     const x = Math.cos((angle * Math.PI) / 180) * (w / 2 - pole)
     const y = Math.sin((angle * Math.PI) / 180) * (d / 2 - pole)
-    out.push(bar([x, y, pole], [0, 0, h * 0.42], pole * 0.7, DARK), bar([x * 0.5, y * 0.5, h * 0.21 + pole * 0.5], [0, 0, h * 0.14], pole * 0.5, METAL, 'metal'))
+    out.push(bar([x, y, pole], [0, 0, h * 0.42], pole * 0.7, DARK), bar([x * 0.5, y * 0.5, h * 0.21 + pole * 0.5], [0, 0, h * 0.14], pole * 0.5, CABINET))
   }
   return out
 }
