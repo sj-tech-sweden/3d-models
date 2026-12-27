@@ -43,7 +43,7 @@ function movingWash(w, d, h) {
   const r = Math.min(w * 0.35, head * 0.5)
   return [
     ...parts,
-    bar([0, -head * 0.4, middle], [0, head * 0.12, middle], r * 0.7, '#3b3e44', 'plain', r),
+    bar([0, -head * 0.4, middle], [0, head * 0.12, middle], r * 0.7, '#3b3e44', undefined, r),
     bar([0, head * 0.12, middle], [0, head * 0.42, middle], r, '#3b3e44'),
     bar([0, head * 0.42, middle], [0, head * 0.44, middle], r * 0.96, DARK),
     ...lensRings(r).map(([x, z], i) => bar([x, head * 0.44, middle + z], [x, head * 0.47, middle + z], r * 0.17, ['#e58fc0', LENS, '#b79bea'][i % 3], 'screen')),
@@ -54,7 +54,7 @@ function parLight(w, d, h) {
   const r = Math.min(w * 0.42, h * 0.38)
   const z = r + (h - 2 * r) * 0.2
   return [
-    bar([0, -d / 2, z], [0, d * 0.42, z], r * 0.8, CABINET, 'plain', r),
+    bar([0, -d / 2, z], [0, d * 0.42, z], r * 0.8, CABINET, undefined, r),
     bar([0, d * 0.42, z], [0, d / 2, z], r * 0.92, WARM, 'screen'),
     ...yoke(w, d, h, z),
   ]
@@ -68,7 +68,7 @@ function profileSpot(w, d, h) {
     tube(-0.5, -0.44, 0.7, DARK, 'plain', 0.95),
     tube(-0.44, -0.12, 0.95, CABINET),
     ...[-0.4, -0.33, -0.26].map(at => tube(at, at + 0.025, 1, '#4a4d52')), // cooling fins
-    tube(-0.12, -0.02, 0.95, CABINET, 'plain', 0.7),
+    tube(-0.12, -0.02, 0.95, CABINET, undefined, 0.7),
     ...[-1, 1].map(side => box(side * r * 0.72, -d * 0.03, z, r * 0.5, d * 0.012, r * 0.3, METAL, 'metal')), // shutters
     box(0, -d * 0.03, z + r * 0.72, r * 0.3, d * 0.012, r * 0.5, METAL, 'metal'),
     tube(-0.02, 0.42, 0.62, '#34373c'),
@@ -292,7 +292,7 @@ function adjMegaTripar(w, d, h) {
     bar([x, d * 0.36, up], [x, d * 0.4, up], r * 0.21, LENS, 'screen'),
   ]
   return [
-    bar([0, -d * 0.36, z], [0, d * 0.34, z], r * 0.9, '#1f2124', 'plain', r),
+    bar([0, -d * 0.36, z], [0, d * 0.34, z], r * 0.9, '#1f2124', undefined, r),
     bar([0, d * 0.34, z], [0, d * 0.36, z], r * 0.93, DARK),
     ...[[0, 0], [0.58, 0], [-0.58, 0], [0, 0.58], [0, -0.58]].flatMap(([x, up]) => lens(x * r, z + up * r)),
     box(0, -d * 0.38, z, r * 1.1, d * 0.06, r * 0.6, '#4a4d52', 'metal'), // the display and the sockets

@@ -259,7 +259,7 @@ function columnSpeaker(w, d, h) {
     ...(onSub ? [...speaker(w, d, sub), bar([0, 0, sub], [0, 0, low], Math.min(cw, cd) * 0.32, DARK)] : []),
     box(0, -skin, low + tall / 2, cw, cd - 2 * skin, tall, CABINET),
     box(0, cd / 2 - skin * 1.5, low + tall / 2, cw * 0.9, skin, tall * 0.97, '#4a4d52', 'grille'),
-    ...Array.from({ length: drivers }, (_, i) => bar([0, cd / 2 - skin, low + (tall * (i + 0.5)) / drivers], [0, cd / 2 - skin * 0.5, low + (tall * (i + 0.5)) / drivers], r, '#34373c', 'plain', r * 0.9)),
+    ...Array.from({ length: drivers }, (_, i) => bar([0, cd / 2 - skin, low + (tall * (i + 0.5)) / drivers], [0, cd / 2 - skin * 0.5, low + (tall * (i + 0.5)) / drivers], r, '#34373c', undefined, r * 0.9)),
     box(0, cd / 2 - skin * 0.5, low + tall * 0.02, cw * 0.4, skin, tall * 0.01, METAL, 'metal'),
   ]
 }
@@ -274,9 +274,9 @@ function diBox(w, d, h) {
   ]
   return [
     box(0, 0, z, w * 0.94, d * 0.88, h * 0.9, '#2f6b4f', 'metal'),
-    ...[-1, 1].map(end => box(0, end * d * 0.47, h * 0.96, w * 0.96, d * 0.06, h * 0.08, DARK)),
-    ...[-1, 1].map(end => box(0, end * d * 0.47, h * 0.04, w * 0.96, d * 0.06, h * 0.08, DARK)),
-    ...[-1, 1].map(side => box(side * w * 0.485, 0, z, w * 0.03, d, h, DARK)),
+    ...[-1, 1].map(end => box(0, end * d * 0.47, h * 0.96, w * 0.96, d * 0.06, h * 0.08, DARK, 'rubber')),
+    ...[-1, 1].map(end => box(0, end * d * 0.47, h * 0.04, w * 0.96, d * 0.06, h * 0.08, DARK, 'rubber')),
+    ...[-1, 1].map(side => box(side * w * 0.485, 0, z, w * 0.03, d, h, DARK, 'rubber')),
     ...jack(-0.28), ...jack(0.05),
     box(w * 0.32, d * 0.45, z, w * 0.09, d * 0.03, h * 0.2, '#d5d9de'),
     bar([0, -d * 0.43, z], [0, -d * 0.48, z], Math.min(w * 0.2, h * 0.36), METAL, 'metal'),
@@ -386,7 +386,7 @@ function behringerDi100(w, d, h) {
   ]
   return [
     box(0, 0, z, w * 0.94, face * 2, high - low, '#b4b9bf', 'metal'),
-    ...[-1, 1].flatMap(sx => [-1, 1].map(sy => box(sx * (w - corner[0]) / 2, sy * (d - corner[1]) / 2, h / 2, ...corner, h, DARK))),
+    ...[-1, 1].flatMap(sx => [-1, 1].map(sy => box(sx * (w - corner[0]) / 2, sy * (d - corner[1]) / 2, h / 2, ...corner, h, DARK, 'rubber'))),
     ...xlrAt(-0.18, 1), ...jackAt(w * 0.03, z, face, deep, r), ...jackAt(w * 0.2, z, face, deep, r),
     ...xlrAt(-0.18, -1),
     ...[0, 0.1, 0.2].map(x => box(x * w, -face - deep * 0.4, z, small, deep * 0.8, small * 1.8, '#22252a')),
@@ -604,7 +604,7 @@ function allenHeathCq18t(w, d, h) {
   ]
   const knob = (x, y, size) => [
     bar([x * w, y * d, deck], [x * w, y * d, deck + h * 0.05], r * size * 1.25, '#58b36b', 'screen'),
-    bar([x * w, y * d, deck], [x * w, y * d, deck + h * 0.2], r * size, '#4a4d52', 'plain', r * size * 0.85),
+    bar([x * w, y * d, deck], [x * w, y * d, deck + h * 0.2], r * size, '#4a4d52', undefined, r * size * 0.85),
   ]
   const columns = [-0.41, -0.315, -0.22, -0.125, -0.03, 0.065, 0.16, 0.255]
   return [

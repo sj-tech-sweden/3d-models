@@ -26,7 +26,7 @@ function accessPoint(w, d, h) {
   return [
     disc(0, 0.25, 0.8, '#8b9097'),
     disc(0.25, 0.7, 1, '#e9edf2'),
-    disc(0.7, 0.92, 1, '#e9edf2', 'plain', 0.86),
+    disc(0.7, 0.92, 1, '#e9edf2', undefined, 0.86),
     disc(0.92, 0.96, 0.5, TOUCH, 'screen'),
     disc(0.96, 1, 0.42, '#e9edf2'),
   ]

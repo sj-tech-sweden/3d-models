@@ -4,21 +4,41 @@
 //
 // Sizes are centimetres. In three.js's axes x is to the right, y up, and the front of a model looks
 // towards +z.
-import { baseModelShapes, hasBaseModel } from './index.js'
-import { scaleBoxUVs, TEXTURE_TILE_CM } from './textures.js'
+import { baseModelShapes, hasBaseModel, paintedFinish } from './index.js'
+import { createReflections, createTextures, scaleBoxUVs, TEXTURE_RELIEF, TEXTURE_TILE_CM } from './textures.js'
 
 const FINISH = {
   plain: { roughness: 0.75, metalness: 0.05 },
+  coated: { roughness: 0.8, metalness: 0.05, texture: 'speckle' },
+  gloss: { roughness: 0.22, metalness: 0.05 },
   laminate: { roughness: 0.7, metalness: 0.05, texture: 'laminate' },
-  metal: { roughness: 0.4, metalness: 0.45, texture: 'metal' },
+  wood: { roughness: 0.6, metalness: 0, texture: 'grain' },
+  fabric: { roughness: 1, metalness: 0, texture: 'weave' },
+  rubber: { roughness: 0.95, metalness: 0, texture: 'matt' },
+  metal: { roughness: 0.36, metalness: 0.75, texture: 'metal' },
   grille: { roughness: 0.6, metalness: 0.2, texture: 'grille' },
-  screen: { roughness: 0.2, metalness: 0.1 },
+  screen: { roughness: 0.12, metalness: 0.1 },
 }
+// Only what shines mirrors anything you can see, and mirroring takes time to draw.
+const SHINY = ['metal', 'gloss', 'screen']
 const FLAT = 1e-6
 const MIN_REPEATS = 5
 
-// Shiny metal only mirrors its surroundings, and there are none here: past this it would turn black.
+// Shiny metal only mirrors its surroundings: without any, it would turn black past this.
 const MAX_METALNESS = 0.45
+const MAX_REFLECTING_METALNESS = 0.85
+// The painted hall can't be brighter than white, but its lamps should be.
+const LAMPS = 1.8
+
+// How many sides something round gets, by its radius as a share of the model's longest side. What
+// is thin next to the rest is seen from further away. A model with very many round parts, such as a
+// truss, gets fewer.
+const ROUND = [[0.12, 28], [0.05, 20], [0.018, 12], [0, 8]]
+const MANY_ROUND = 60
+function sidesOf(r, longest, many) {
+  const sides = ROUND.find(([share]) => r >= longest * share)[1]
+  return many ? Math.max(8, Math.round(sides / 4) * 2) : sides
+}
 
 // How big an uploaded model is drawn: `size` is the model's own bounding box and `room` the item's
 // (both [across, up, deep]). Contain keeps the model's shape and fits it inside; stretch fills the room.
@@ -39,22 +59,36 @@ const same = length => Math.round(length * 100) / 100
 /**
  * - `mergeGeometries`: from three/examples/jsm/utils/BufferGeometryUtils.js
  * - `loadFile(fileId)`: gives an uploaded .glb file as an ArrayBuffer (leave out when there are none)
- * - `textureFor(kind)`: the texture for `laminate`, `metal` or `grille`, see textures.js (leave out for plain colours)
+ * - `textureFor(kind)`: the app's own textures, see createTextures in textures.js. Left out, the library
+ *   paints them itself; null gives plain colours.
+ * - `reflections`: how much everything mirrors the hall it stands in, 0 to 1. `setReflections` changes it.
  * - `look(material, role)`: changes a new material for a way of showing things that the app has, such as
  *   see-through or highlighted. `role` is the app's own word for it.
  * - `onChange()`: a file has loaded or failed, so draw again
  *
  * A part is one thing to draw: { base, fileId, fit, turn, rotation, sx, sy, sz }. `base` is a built-in
  * model, `fileId` an uploaded one, `turn` how the model is turned in the item (0, 90, 180 or 270),
- * `rotation` how the item is turned, and sx, sy, sz are the item's width, depth and height.
+ * `rotation` how the item is turned, and sx, sy, sz are the item's width, depth and height. `color` is
+ * the colour of its cloth or lacquer ('#1f4f7a'), for the models that `modelColor` gives one for.
  */
-export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFor, look, onChange } = {}) {
+export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFor, reflections = 1, look, onChange } = {}) {
+  const painter = textureFor === undefined && typeof document !== 'undefined' ? createTextures(THREE) : null
+  const textureOf = kind => (kind && (textureFor || painter?.textureFor)?.(kind)) || null
+  const hall = typeof document !== 'undefined' ? createReflections(THREE) : null
+  const mirrors = new Set() // the materials that mirror the hall
+  const metalLimit = hall ? MAX_REFLECTING_METALNESS : MAX_METALNESS
+  let reflecting = reflections
   const bases = new Map() // `${key}|${w}|${d}|${h}` -> template
   const files = new Map() // file id -> { state: 'loading' | 'ready' | 'failed', template }
   const finishes = new Map()
   let disposed = false
 
-  function styled(material, role) {
+  function styled(material, role, shiny = true) {
+    if (shiny && hall && material.isMeshStandardMaterial && !material.envMap) {
+      material.envMap = hall
+      material.envMapIntensity = reflecting * LAMPS
+      mirrors.add(material)
+    }
     look?.(material, role)
     return material
   }
@@ -63,7 +97,13 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     const key = `${finish}|${role}`
     if (!finishes.has(key)) {
       const { texture, ...surface } = FINISH[finish] || FINISH.plain
-      finishes.set(key, styled(new THREE.MeshStandardMaterial({ ...surface, map: (texture && textureFor?.(texture)) || null, vertexColors: true }), role))
+      const map = textureOf(texture)
+      const material = new THREE.MeshStandardMaterial({ ...surface, metalness: Math.min(surface.metalness, metalLimit), map, vertexColors: true })
+      if (map && TEXTURE_RELIEF[texture]) {
+        material.bumpMap = map
+        material.bumpScale = TEXTURE_RELIEF[texture]
+      }
+      finishes.set(key, styled(material, role, SHINY.includes(finish)))
     }
     return finishes.get(key)
   }
@@ -87,7 +127,7 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     geometry.computeVertexNormals()
     const tile = TEXTURE_TILE_CM[FINISH[finish]?.texture]
     const across = axis => Math.max(...[lowFront, highFront, highBack].map(corner => Math.abs(corner[axis] - lowBack[axis])))
-    if (tile) scaleBoxUVs(uv, sx, across(1), across(0), tile)
+    if (tile) scaleBoxUVs(uv, sx, across(1), across(0), tile, finish === 'wood')
     return geometry
   }
 
@@ -104,19 +144,47 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     geometry.setIndex(Array.from({ length: geometry.attributes.position.count }, (_, i) => i))
     const tile = TEXTURE_TILE_CM[FINISH[finish]?.texture]
     if (tile) geometry.attributes.uv.array.forEach((value, i, all) => { all[i] = value / tile })
+    if (finish === 'wood') { // along what is cut out, as in the front of a guitar
+      const [across, up] = [0, 1].map(axis => Math.max(...outline.map(p => p[axis])) - Math.min(...outline.map(p => p[axis])))
+      const { uv } = geometry.attributes
+      if (up > across) for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getY(i), uv.getX(i))
+    }
     return geometry
   }
 
-  function shapeGeometry(shape) {
+  // The four textures of soft and rough things go round at their real size too. The seam is hidden by
+  // whole repeats around, and wood has its grain along the thing.
+  function wrapUVs(geometry, finish, r, length, sides) {
+    const tile = TEXTURE_TILE_CM[FINISH[finish]?.texture]
+    if (!tile || finish === 'metal') return
+    const { uv } = geometry.attributes
+    const around = Math.max(1, Math.round((2 * Math.PI * r) / tile))
+    const wall = (sides + 1) * 2 // what comes after the wall is the two ends
+    for (let i = 0; i < uv.count; i += 1) {
+      if (i >= wall) uv.setXY(i, (uv.getX(i) * 2 * r) / tile, (uv.getY(i) * 2 * r) / tile)
+      else if (finish === 'wood') uv.setXY(i, (uv.getY(i) * length) / tile, uv.getX(i) * around)
+      else uv.setXY(i, uv.getX(i) * around, (uv.getY(i) * length) / tile)
+    }
+  }
+
+  // Every board is cut from another place of the tree.
+  function moveGrain(uv, shape) {
+    const [u, v] = [shape.x * 0.31 + shape.y * 0.47 + shape.z * 0.13, shape.x * 0.17 + shape.y * 0.29 + shape.z * 0.37]
+    for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) + u, uv.getY(i) + v)
+  }
+
+  function shapeGeometry(shape, longest, many) {
     let geometry
     if (shape.form === 'box') {
       geometry = new THREE.BoxGeometry(shape.sx, shape.sz, shape.sy)
       const tile = TEXTURE_TILE_CM[FINISH[shape.finish]?.texture]
-      if (tile) scaleBoxUVs(geometry.attributes.uv, shape.sx, shape.sz, shape.sy, tile)
+      if (tile) scaleBoxUVs(geometry.attributes.uv, shape.sx, shape.sz, shape.sy, tile, shape.finish === 'wood')
+      if (shape.finish === 'wood') moveGrain(geometry.attributes.uv, shape)
       geometry.translate(shape.x, shape.z, shape.y)
     } else if (shape.form === 'ball') {
-      geometry = new THREE.SphereGeometry(0.5, 10, 6)
-      if (shape.finish === 'grille') repeatUVs(geometry.attributes.uv, Math.PI * shape.sx, (Math.PI / 2) * shape.sz)
+      const sides = sidesOf(Math.max(shape.sx, shape.sy, shape.sz) / 2, longest, many)
+      geometry = new THREE.SphereGeometry(0.5, sides, Math.max(6, Math.round(sides * 0.6)))
+      if (['grille', 'coated', 'fabric', 'rubber'].includes(shape.finish)) repeatUVs(geometry.attributes.uv, Math.PI * shape.sx, (Math.PI / 2) * shape.sz)
       geometry.scale(shape.sx, shape.sz, shape.sy)
       geometry.translate(shape.x, shape.z, shape.y)
     } else if (shape.form === 'wedge') {
@@ -127,8 +195,11 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
       const from = new THREE.Vector3(shape.from[0], shape.from[2], shape.from[1])
       const to = new THREE.Vector3(shape.to[0], shape.to[2], shape.to[1])
       const along = to.clone().sub(from)
-      geometry = new THREE.CylinderGeometry(shape.r2, shape.r, along.length(), shape.r > 4 ? 20 : 8)
+      const r = Math.max(shape.r, shape.r2)
+      const sides = sidesOf(r, longest, many)
+      geometry = new THREE.CylinderGeometry(shape.r2, shape.r, along.length(), sides)
       if (shape.finish === 'grille') repeatUVs(geometry.attributes.uv, 2 * shape.r, 2 * shape.r)
+      else wrapUVs(geometry, shape.finish, r, along.length(), sides)
       geometry.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.normalize()))
       const middle = from.add(to).multiplyScalar(0.5)
       geometry.translate(middle.x, middle.y, middle.z)
@@ -140,14 +211,28 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     return geometry
   }
 
-  function baseTemplate(key, ...size) {
+  // Another colour for the cloth or the lacquer. Its darker parts stay as much darker than its first one.
+  function painted(shapes, chosen) {
+    const finish = chosen && paintedFinish(shapes)
+    if (!finish) return shapes
+    const light = (color) => { const { r, g, b } = new THREE.Color(color); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
+    const first = light(shapes.find(shape => shape.finish === finish).color)
+    return shapes.map(shape => (shape.finish === finish
+      ? { ...shape, color: new THREE.Color(chosen).multiplyScalar(Math.min(1.25, light(shape.color) / first)) }
+      : shape))
+  }
+
+  function baseTemplate(key, chosen, ...size) {
     const [w, d, h] = size.map(same)
-    const id = `${key}|${w}|${d}|${h}`
+    const id = `${key}|${w}|${d}|${h}${chosen ? `|${chosen}` : ''}`
     if (!bases.has(id)) {
       const byFinish = new Map()
-      for (const shape of baseModelShapes(key, { w, d, h })) {
+      const shapes = painted(baseModelShapes(key, { w, d, h }), chosen)
+      const longest = Math.max(w, d, h)
+      const many = shapes.filter(shape => shape.form === 'bar' || shape.form === 'ball').length > MANY_ROUND
+      for (const shape of shapes) {
         if (!byFinish.has(shape.finish)) byFinish.set(shape.finish, [])
-        byFinish.get(shape.finish).push(shapeGeometry(shape))
+        byFinish.get(shape.finish).push(shapeGeometry(shape, longest, many))
       }
       const pieces = [...byFinish].map(([finish, geometries]) => {
         const geometry = mergeGeometries(geometries)
@@ -167,7 +252,7 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
       if (!node.isMesh || !node.geometry?.attributes?.position) return
       node.geometry.computeBoundingBox()
       bounds.union(node.geometry.boundingBox.clone().applyMatrix4(node.matrixWorld))
-      const mirrored = node.matrixWorld.determinant() < 0
+      const insideOut = node.matrixWorld.determinant() < 0
       const roles = new Map()
       pieces.push({
         geometry: node.geometry,
@@ -177,8 +262,8 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
         material: (role) => {
           if (!roles.has(role)) {
             const material = styled(node.material.clone(), role)
-            if (material.metalness > MAX_METALNESS) material.metalness = MAX_METALNESS
-            if (mirrored) material.side = THREE.DoubleSide // a mirrored part is inside out
+            if (material.metalness > metalLimit) material.metalness = metalLimit
+            if (insideOut) material.side = THREE.DoubleSide // a mirrored part is inside out
             roles.set(role, material)
           }
           return roles.get(role)
@@ -214,7 +299,7 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     }
     if (!hasBaseModel(part.base)) return null
     const [w, d] = acrossAndDeep(part.turn, part.sx, part.sy)
-    return baseTemplate(part.base, w, d, part.sz)
+    return baseTemplate(part.base, part.color, w, d, part.sz)
   }
 
   const up = new THREE.Vector3(0, 1, 0)
@@ -280,6 +365,11 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     placement,
     objectFor,
     prune,
+    // How much everything mirrors, from 0 to 1: turn it down with the lights.
+    setReflections(amount) {
+      reflecting = amount
+      for (const material of mirrors) material.envMapIntensity = amount * LAMPS
+    },
     loading: () => [...files.values()].some(entry => entry.state === 'loading'),
     failed: () => [...files].filter(([, entry]) => entry.state === 'failed').map(([id]) => id),
     // Try the failed ones again (back online).
@@ -295,6 +385,9 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
       files.clear()
       for (const material of finishes.values()) material.dispose()
       finishes.clear()
+      mirrors.clear()
+      painter?.dispose()
+      hall?.dispose()
     },
   }
 }

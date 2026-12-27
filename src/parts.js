@@ -3,10 +3,15 @@ export const DARK = '#17181b'
 export const LAMINATE = '#4a4e55'
 export const CABINET = '#2b2d31'
 export const clamp = (value, lo, hi) => Math.min(Math.max(value, lo), hi)
-export const box = (x, y, z, sx, sy, sz, color, finish = 'plain') => ({ form: 'box', x, y, z, sx, sy, sz, color, finish })
-export const ball = (x, y, z, sx, sy, sz, color, finish = 'plain') => ({ form: 'ball', x, y, z, sx, sy, sz, color, finish })
-export const bar = (from, to, r, color, finish = 'plain', r2 = r) => ({ form: 'bar', from, to, r, r2, color, finish })
-export const wedge = (x, sx, side, color, finish = 'plain') => ({ form: 'wedge', x, sx, side, color, finish })
+// What a colour is made of, so that a model only says it when a thing is made of something else.
+const COATED = [CABINET, '#1f2124', '#26282c', '#33363b', '#34373c', '#3a3d42'] // rough paint or plastic
+const WOODEN = ['#5e3f26', '#5f3018', '#6b4a2c', '#7a5434', '#7d3d1c', '#8a4b2a', '#8f6540', '#8f744d', '#a48860', '#a65a2a', '#a9794a', '#b99c74', '#c99a5f', '#d6a868']
+const MADE_OF = new Map([...COATED.map(color => [color, 'coated']), ...WOODEN.map(color => [color, 'wood'])])
+const finishOf = color => MADE_OF.get(color) || 'plain'
+export const box = (x, y, z, sx, sy, sz, color, finish = finishOf(color)) => ({ form: 'box', x, y, z, sx, sy, sz, color, finish })
+export const ball = (x, y, z, sx, sy, sz, color, finish = finishOf(color)) => ({ form: 'ball', x, y, z, sx, sy, sz, color, finish })
+export const bar = (from, to, r, color, finish = finishOf(color), r2 = r) => ({ form: 'bar', from, to, r, r2, color, finish })
+export const wedge = (x, sx, side, color, finish = finishOf(color)) => ({ form: 'wedge', x, sx, side, color, finish })
 export const LENS = '#9fc4e8'
 export const WARM = '#f2d58a'
 export const TOUCH = '#5b8fc7'
@@ -45,7 +50,7 @@ export function lengthwise(w, d, h) {
 
 // Short bars along a circle or a part of it. `flat` is the axis it lies across, reach its radius
 // along the two others, and from and to are in degrees.
-export function arc(flat, middle, reach, r, color, { from = 0, to = 360, pieces = 18, finish = 'plain' } = {}) {
+export function arc(flat, middle, reach, r, color, { from = 0, to = 360, pieces = 18, finish } = {}) {
   const [a, b] = [0, 1, 2].filter(axis => axis !== flat)
   const at = (i) => {
     const angle = ((from + ((to - from) * i) / pieces) * Math.PI) / 180
@@ -68,7 +73,7 @@ export function flatRound(w, d, h) {
 // A flat piece cut along an outline, for what isn't square: the body of a guitar or the lid of a
 // piano. `flat` is the axis it is thin along, `outline` its corners along the two other axes (in the
 // order x, y, z), and from and to are where it starts and ends along `flat`.
-export const plate = (flat, outline, from, to, color, finish = 'plain') => ({ form: 'plate', flat, outline, from, to, color, finish })
+export const plate = (flat, outline, from, to, color, finish = finishOf(color)) => ({ form: 'plate', flat, outline, from, to, color, finish })
 
 // A round outline through the given corners, moved and stretched to reach exactly from `low` to `high`.
 export function smooth(corners, low, high, steps = 4) {

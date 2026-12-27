@@ -9,8 +9,9 @@
 // outer sizes), bar { from, to, r, r2 } (a round bar, or a cone when r2 differs), wedge
 // { x, sx, side } (four corners [y, z] seen from the side, from the lower back by the lower front
 // and the upper front to the upper back, sx wide) and plate { flat, outline, from, to } (any outline
-// with a thickness, see parts.js). x, y, z is the centre. `finish` picks the surface: laminate,
-// metal, grille, screen or plain.
+// with a thickness, see parts.js). x, y, z is the centre. `finish` picks the surface: metal,
+// laminate, grille, screen, wood, fabric, coated (rough paint), gloss (lacquer), rubber or plain. Without
+// one it follows from the colour, see parts.js.
 import { cases, flightCaseFrame } from './models/cases.js'
 import { sound } from './models/sound.js'
 import { instruments } from './models/instruments.js'
@@ -25,7 +26,9 @@ import { rigging } from './models/rigging.js'
 import { transport } from './models/transport.js'
 
 export { caseLift } from './models/cases.js'
-export { typicalSize } from './sizes.js'
+import { typicalSize } from './sizes.js'
+
+export { typicalSize }
 
 // Every model that can be chosen, by group and in the order they are listed.
 const GROUPS = { cases, sound, instruments, lighting, effects, video, stage: { ...stage, ...rigging }, power, network, transport, tools }
@@ -43,4 +46,18 @@ export const hasBaseModel = key => Object.hasOwn(BUILDERS, key)
 
 export function baseModelShapes(key, { w, d, h }) {
   return hasBaseModel(key) ? BUILDERS[key](w, d, h) : []
+}
+
+// What a colour that is chosen for a model paints: its cloth, or else its lacquer. Everything else
+// keeps the colour it has in real life.
+const PAINTED = ['fabric', 'gloss']
+export function paintedFinish(shapes) {
+  return PAINTED.find(finish => shapes.some(shape => shape.finish === finish)) || null
+}
+
+// Whether a colour can be chosen for a model, and the one it has when none is: '#7a2633' or null.
+export function modelColor(key) {
+  const shapes = baseModelShapes(key, typicalSize(key))
+  const finish = paintedFinish(shapes)
+  return finish && shapes.find(shape => shape.finish === finish).color
 }

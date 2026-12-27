@@ -4,19 +4,17 @@ import './style.css'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { BASE_MODELS, CASE_FRAME, PLAIN_BOX, groupOfModel, typicalSize } from '../src/index.js'
+import { BASE_MODELS, CASE_FRAME, PLAIN_BOX, groupOfModel, modelColor, typicalSize } from '../src/index.js'
 import { createModelLibrary } from '../src/library.js'
 import { groupName, modelName } from '../src/names.js'
-import { createTextures } from '../src/textures.js'
 
 // ?theme=light or ?theme=dark opens the page in that theme.
 const theme = new URLSearchParams(location.search).get('theme')
   || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
 document.body.classList.add(`body--${theme}`)
 
-const { textureFor } = createTextures(THREE)
-const textured = createModelLibrary(THREE, { mergeGeometries, textureFor })
-const plain = createModelLibrary(THREE, { mergeGeometries })
+const textured = createModelLibrary(THREE, { mergeGeometries })
+const plain = createModelLibrary(THREE, { mergeGeometries, textureFor: null })
 // ?lang=sv shows the Swedish names.
 const language = new URLSearchParams(location.search).get('lang') || 'en'
 const readable = (key, name) => (name === key ? key.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase()) : name)
@@ -35,9 +33,9 @@ function stage(canvas) {
     renderer,
     camera,
     render: () => renderer.render(scene, camera),
-    show(library, base, { w, d, h }) {
+    show(library, base, { w, d, h }, color) {
       if (shown) scene.remove(shown)
-      shown = library.objectFor({ base, sx: w, sy: d, sz: h })
+      shown = library.objectFor({ base, sx: w, sy: d, sz: h, color })
       scene.add(shown)
     },
     lookAt({ w, d, h }) {
@@ -101,6 +99,9 @@ function open(key) {
   current = key
   document.getElementById('name').textContent = nameOf(key)
   for (const [name, value] of Object.entries(typicalSize(key))) fields.elements[name].value = value
+  // Only cloth and lacquer can have another colour.
+  fields.elements.color.parentElement.hidden = !modelColor(key)
+  fields.elements.color.value = modelColor(key) || '#000000'
   viewer.showModal()
   if (!large) {
     large = stage(document.getElementById('view'))
@@ -124,8 +125,9 @@ function resize() {
 function update() {
   if (!fields.checkValidity()) return
   const size = Object.fromEntries(['w', 'd', 'h'].map(name => [name, fields.elements[name].valueAsNumber]))
+  const chosen = modelColor(current) ? fields.elements.color.value : null
   resize()
-  large.show(fields.elements.textures.checked ? textured : plain, current, size)
+  large.show(fields.elements.textures.checked ? textured : plain, current, size, chosen === modelColor(current) ? undefined : chosen)
   large.lookAt(size)
   large.controls.update()
   large.render()

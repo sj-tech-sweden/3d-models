@@ -1,7 +1,7 @@
 import { METAL, DARK, CABINET, LENS, WARM, box, bar, wedge, plate } from '../parts.js'
 
 const wheel = (x, y, r, wide, color = DARK) => [
-  bar([x - wide / 2, y, r], [x + wide / 2, y, r], r, color),
+  bar([x - wide / 2, y, r], [x + wide / 2, y, r], r, color, 'rubber'),
   bar([x - wide * 0.52, y, r], [x + wide * 0.52, y, r], r * 0.5, METAL, 'metal'),
 ]
 
@@ -73,7 +73,7 @@ function van(w, d, h) {
   const pane = [[0.33 * d, at(0.47)], [0.2 * d, at(0.94)]]
   const out = pane.map(([y, z]) => [y + d * 0.006, z + h * 0.004])
   return [
-    plate(0, side, -wide / 2, wide / 2, paint),
+    plate(0, side, -wide / 2, wide / 2, paint, 'gloss'),
     wedge(0, wide * 0.86, [pane[0], out[0], out[1], pane[1]], glass, 'screen'),
     ...[-1, 1].flatMap(sx => [
       ...axles.flatMap(y => wheel(sx * (w * 0.5 - w * 0.06), y, tyre, w * 0.115)),

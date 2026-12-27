@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { acrossAndDeep, createModelLibrary, fitScale } from '../src/library.js'
@@ -142,7 +142,30 @@ describe('built-in models', () => {
     const { models } = library(undefined, { look, textureFor })
     expect(models.objectFor(speaker, 'dim').children.every(mesh => mesh.material.opacity === 0.3)).toBe(true)
     expect(models.objectFor(speaker, 'solid').children.every(mesh => mesh.material.opacity === 1)).toBe(true)
-    expect(new Set(textureFor.mock.calls.flat())).toEqual(new Set(['grille', 'metal']))
+    expect(new Set(textureFor.mock.calls.flat())).toEqual(new Set(['grille', 'metal', 'speckle']))
+  })
+
+  it('get another colour on their cloth or lacquer, and nothing else', () => {
+    const { models } = library()
+    const sofa = { base: 'sofa', sx: 210, sy: 90, sz: 82 }
+    const colorsOf = part => models.objectFor(part).children.map(({ geometry }) => geometry.attributes.color.array)
+    const [plain, red] = [colorsOf(sofa), colorsOf({ ...sofa, color: '#ff0000' })]
+    expect(red.filter((colors, i) => !colors.every((value, at) => value === plain[i][at]))).toHaveLength(1)
+    const cloth = red.find(colors => colors[0] > 0.9)
+    expect([...cloth.slice(0, 3)]).toEqual([1, 0, 0])
+    expect(Math.min(...cloth.filter((_, i) => i % 3 === 0))).toBeLessThan(0.9) // the arms stay darker
+    const [one, other] = [models.templateFor(sofa), models.templateFor({ ...sofa, color: '#ff0000' })]
+    expect(one.id).not.toBe(other.id)
+    expect(colorsOf({ ...speaker, color: '#ff0000' })).toEqual(colorsOf(speaker))
+  })
+
+  it('stay light enough to draw many of, also with very many round parts', () => {
+    const { models } = library()
+    const triangles = (base, sx, sy, sz) => models.objectFor({ base, sx, sy, sz }).children.reduce((sum, { geometry }) => sum + geometry.index.count / 3, 0)
+    for (const base of BASE_MODELS.filter(key => key !== PLAIN_BOX)) {
+      const { w, d, h } = typicalSize(base)
+      expect(triangles(base, w, d, h), base).toBeLessThan(9000)
+    }
   })
 })
 
@@ -171,5 +194,35 @@ describe('fitScale', () => {
 describe('acrossAndDeep', () => {
   it('swaps width and depth for a quarter turn', () => {
     expect([0, 90, 180, 270].map(turn => acrossAndDeep(turn, 120, 60))).toEqual([[120, 60], [60, 120], [120, 60], [60, 120]])
+  })
+})
+
+describe('reflections and textures of its own', () => {
+  // The parts of a browser that painting needs.
+  const paper = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (_, name) => (name === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: () => true }) })
+  afterEach(() => vi.unstubAllGlobals())
+  const cloth = models => models.objectFor({ base: 'sofa', sx: 210, sy: 90, sz: 82 }).children.map(mesh => mesh.material).find(material => material.roughness === 1)
+
+  it('are there without the app asking for them, and can be turned down with the lights', () => {
+    vi.stubGlobal('document', { createElement: paper })
+    const { models } = library()
+    const material = cloth(models)
+    expect(material.map.isTexture).toBe(true)
+    expect(material.envMap).toBeNull() // it doesn't shine
+    const metal = models.objectFor({ base: 'truss', sx: 200, sy: 29, sz: 29 }).children[0].material
+    expect(metal.envMap.mapping).toBe(THREE.EquirectangularReflectionMapping)
+    expect(metal.envMapIntensity).toBeGreaterThan(0)
+    models.setReflections(0)
+    expect(metal.envMapIntensity).toBe(0)
+    expect(models.objectFor({ base: 'van', sx: 200, sy: 550, sz: 250 }).children.map(mesh => mesh.material).filter(one => one.envMap).every(one => one.envMapIntensity === 0)).toBe(true)
+    const disposed = vi.fn()
+    metal.envMap.addEventListener('dispose', disposed)
+    models.dispose()
+    expect(disposed).toHaveBeenCalled()
+  })
+
+  it('leave plain colours when the app says so', () => {
+    vi.stubGlobal('document', { createElement: paper })
+    expect(cloth(library(undefined, { textureFor: null }).models).map).toBeNull()
   })
 })

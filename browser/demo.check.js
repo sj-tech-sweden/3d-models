@@ -26,6 +26,17 @@ test('every model is drawn, without errors and without the internet', async ({ p
   expect(faults).toEqual([])
 })
 
+test('a sofa can be seen in another colour, and a speaker has none to choose', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('[data-model="sofa"]').click()
+  const before = await page.locator('#view').screenshot()
+  await page.getByLabel('Colour').fill('#c23b34')
+  expect((await page.locator('#view').screenshot()).equals(before)).toBe(false)
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.locator('[data-model="speaker"]').click()
+  await expect(page.getByLabel('Colour')).toBeHidden()
+})
+
 test('a model can be seen in another size', async ({ page }) => {
   await page.goto('/')
   await page.locator('[data-model="speaker"]').click()

@@ -128,8 +128,8 @@ export function stageRoof(w, d, h) {
     ])),
     ...Array.from({ length: beams }, (_, i) => (i / (beams - 1) - 0.5) * 2 * x).map(at => bar([at, -y, top(-y) - r], [at, y, top(y) - r], r * 1.4, METAL, 'metal')),
     ...[-1, 1].map(sy => bar([-x, sy * y, top(sy * y) - r], [x, sy * y, top(sy * y) - r], r * 1.4, METAL, 'metal')),
-    wedge(0, w, [[-d / 2, h * 0.88], [d / 2, h - thick], [d / 2, h], [-d / 2, h * 0.88 + thick]], cloth),
-    box(0, -d / 2 + r, low * 0.55, w - 2 * side, r, low * 0.86, cloth), // the cloth at the back
+    wedge(0, w, [[-d / 2, h * 0.88], [d / 2, h - thick], [d / 2, h], [-d / 2, h * 0.88 + thick]], cloth, 'fabric'),
+    box(0, -d / 2 + r, low * 0.55, w - 2 * side, r, low * 0.86, cloth, 'fabric'), // the cloth at the back
   ]
 }
 

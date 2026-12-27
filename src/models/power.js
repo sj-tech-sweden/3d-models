@@ -14,7 +14,7 @@ function cableCoil(w, d, h) {
     middle[flat] += -size[flat] / 2 + r + step * layer
     // Each turn lies a little differently, as they do.
     for (const inward of [layer % 2 ? 0.7 : 0, 2.3 + layer * 0.3]) {
-      out.push(...arc(flat, middle, [size[a] / 2 - r * (1 + inward), size[b] / 2 - r * (1 + inward)], r, inward > 1 ? '#26282c' : '#33363b'))
+      out.push(...arc(flat, middle, [size[a] / 2 - r * (1 + inward), size[b] / 2 - r * (1 + inward)], r, inward > 1 ? '#26282c' : '#33363b', { finish: 'rubber' }))
     }
   }
   for (const side of [-1, 1]) {
@@ -44,7 +44,7 @@ function plainDrum(w, d, h, sockets) {
     disc(-0.36, -0.28, 1, '#26282c'), disc(0.3, 0.38, 1, '#26282c'),
     disc(0.38, 0.39, 0.9, '#1c1d20'), disc(0.39, 0.41, 0.55, '#34373c'),
     disc(-0.28, 0.3, 0.8, '#1c1d20'),
-    ...[-0.22, -0.13, -0.04, 0.05, 0.14, 0.23].map((at, i) => disc(at - 0.042, at + 0.042, i % 2 ? 0.88 : 0.86, '#2b2d31')),
+    ...[-0.22, -0.13, -0.04, 0.05, 0.14, 0.23].map((at, i) => disc(at - 0.042, at + 0.042, i % 2 ? 0.88 : 0.86, '#2b2d31', 'rubber')),
     bar([frame, 0, z], [-w * 0.36, 0, z], r * 0.24, DARK), // what it turns on
     bar([frame, -foot, z], [frame, foot, z], tube, '#34373c'),
     ...[-1, 1].flatMap(side => [
@@ -55,11 +55,11 @@ function plainDrum(w, d, h, sockets) {
     ]),
     bar([0, -foot * 0.5, top], [0, foot * 0.5, top], tube * 1.35, DARK),
     bar([w * 0.38, 0, z + r * 0.75], [w * 0.5, 0, z + r * 0.75], tube * 1.2, DARK), // the knob to wind with
-    ...sockets.map(([size, from, to, color, finish = 'plain', y = 0, up = 0]) => bar([w * from, y * r, z + up * r], [w * to, y * r, z + up * r], r * size, color, finish)),
+    ...sockets.map(([size, from, to, color, finish, y = 0, up = 0]) => bar([w * from, y * r, z + up * r], [w * to, y * r, z + up * r], r * size, color, finish)),
   ]
 }
 // With three power sockets, a small round BNC socket for video, or a network socket in a metal shell.
-const cableReel = (w, d, h) => plainDrum(w, d, h, [[0, 0.3], [-0.26, -0.16], [0.26, -0.16]].map(([y, up]) => [0.15, 0.41, 0.43, TOUCH, 'plain', y, up]))
+const cableReel = (w, d, h) => plainDrum(w, d, h, [[0, 0.3], [-0.26, -0.16], [0.26, -0.16]].map(([y, up]) => [0.15, 0.41, 0.43, TOUCH, undefined, y, up]))
 const sdiDrum = (w, d, h) => plainDrum(w, d, h, [[0.12, 0.41, 0.42, '#6a6e74'], [0.07, 0.42, 0.47, METAL, 'metal'], [0.03, 0.47, 0.475, '#e9d9a0', 'metal']])
 const networkDrum = (w, d, h) => plainDrum(w, d, h, [[0.17, 0.41, 0.44, METAL, 'metal'], [0.12, 0.44, 0.445, DARK], [0.05, 0.445, 0.45, TOUCH]])
 
@@ -70,15 +70,15 @@ function powerDrop(w, d, h) {
   const thin = Math.min(w, d, h) * 0.05
   const front = d * 0.3
   return [
-    box(0, d * 0.08, h * 0.46, w * 0.94, d * 0.72, h * 0.84, '#26282c'),
-    ...[rim / 2, h * 0.88].map(z => box(0, d * 0.08, z, w, d * 0.78, rim, DARK)),
+    box(0, d * 0.08, h * 0.46, w * 0.94, d * 0.72, h * 0.84, '#26282c', 'rubber'),
+    ...[rim / 2, h * 0.88].map(z => box(0, d * 0.08, z, w, d * 0.78, rim, DARK, 'rubber')),
     ...[-0.3, 0, 0.3].flatMap((x, i) => [
       bar([x * w, front, h * 0.46], [x * w, d * 0.485, h * 0.46], r, i === 1 ? '#c23b34' : '#2f6fb5'),
       bar([x * w, d * 0.48, h * 0.46], [x * w, d / 2, h * 0.46], r * 0.72, DARK),
     ]),
     wedge(0, w * 0.2, [[-d * 0.06, h * 0.94], [d * 0.22, h * 0.94], [d * 0.22, h * 0.95], [-d * 0.06, h]], '#e0b020'),
-    ...arc(2, [0, -d * 0.36, thin], [w * 0.3, d * 0.14 - thin], thin, '#33363b', { pieces: 14 }),
-    bar([w * 0.3, -d * 0.36, thin], [w * 0.3, -d * 0.2, h * 0.3], thin, '#33363b'),
+    ...arc(2, [0, -d * 0.36, thin], [w * 0.3, d * 0.14 - thin], thin, '#33363b', { pieces: 14, finish: 'rubber' }),
+    bar([w * 0.3, -d * 0.36, thin], [w * 0.3, -d * 0.2, h * 0.3], thin, '#33363b', 'rubber'),
   ]
 }
 
@@ -123,8 +123,8 @@ function powerDistro(w, d, h) {
   const body = h * 0.88
   const front = d * 0.44
   const out = [
-    box(0, -d * 0.04, body / 2, w * 0.96, d * 0.92, body, '#26282c'),
-    ...[rim / 2, body - rim / 2].map(z => box(0, 0, z, w, d * 0.96, rim, DARK)),
+    box(0, -d * 0.04, body / 2, w * 0.96, d * 0.92, body, '#26282c', 'rubber'),
+    ...[rim / 2, body - rim / 2].map(z => box(0, 0, z, w, d * 0.96, rim, DARK, 'rubber')),
     ...[-1, 1].map(side => bar([side * w * 0.36, 0, body], [side * w * 0.36, 0, h - rim * 0.6], rim * 0.4, METAL, 'metal')),
     bar([-w * 0.38, 0, h - rim * 0.6], [w * 0.38, 0, h - rim * 0.6], rim * 0.6, DARK),
     box(0, front - d * 0.005, body * 0.8, w * 0.8, d * 0.03, body * 0.2, '#8b9097'),
@@ -148,14 +148,14 @@ function cableRamp(w, d, h) {
   const lay = slope([d / 2, h * 0.08], [top, h * 0.92])
   const thick = Math.min(h * 0.16, d * 0.05)
   const out = [
-    wedge(0, end, [[-d / 2, 0], [d / 2, 0], [top, h * 0.86], [-top, h * 0.86]], '#26282c'),
+    wedge(0, end, [[-d / 2, 0], [d / 2, 0], [top, h * 0.86], [-top, h * 0.86]], '#26282c', 'rubber'),
     box(0, 0, h * 0.93, end, 2 * top, h * 0.14, '#e0b020'),
     ...[-0.6, -0.2, 0.2, 0.6].map(at => box(0, at * top, h * 0.985, end * 0.96, top * 0.12, h * 0.03, '#b98a14')),
     ...[-1, 1].map(side => box(side * w * 0.495, side * top * 0.4, h * 0.4, w * 0.01, top * 0.5, h * 0.4, '#e0b020')), // connectors
   ]
   const count = clamp(Math.round(w / 9), 4, 14)
   for (let i = 0; i < count; i += 1) {
-    const rib = lay(-end / 2 + (end * (i + 0.5)) / count, (end / count) * 0.5, 0.15, 0.85, 0, thick, '#3a3d42')
+    const rib = lay(-end / 2 + (end * (i + 0.5)) / count, (end / count) * 0.5, 0.15, 0.85, 0, thick, '#3a3d42', 'rubber')
     const [lowBack, lowFront, highFront, highBack] = rib.side.map(([y, z]) => [-y, z])
     out.push(rib, { ...rib, side: [lowFront, lowBack, highBack, highFront] }) // the same on the other slope
   }
