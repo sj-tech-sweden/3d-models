@@ -44,7 +44,7 @@ if (speaker) scene.add(speaker) // null means: draw a box
   `stretch`. Until the file has loaded, `base` is drawn.
 - To draw many of the same thing, use `templateFor` and `placement` with an `InstancedMesh`.
 - `look(material, role)` lets the app make things see-through or highlighted.
-- `color` on an item gives its cloth or lacquer another colour: `{ base: 'sofa', color: '#7a2633', … }`. `modelColor(base)` is
+- `paint` on an item gives its cloth or lacquer another colour: `{ base: 'sofa', paint: '#7a2633', … }`. `modelColor(base)` is
   the colour it has otherwise, or null for a model that keeps its own colours, such as a speaker.
 - The library paints the textures and what shiny things mirror by itself. `textureFor` replaces the textures, and null gives
   plain colours. Turn the reflections down with the lights: `library.setReflections(0.2)`.

@@ -149,14 +149,16 @@ describe('built-in models', () => {
     const { models } = library()
     const sofa = { base: 'sofa', sx: 210, sy: 90, sz: 82 }
     const colorsOf = part => models.objectFor(part).children.map(({ geometry }) => geometry.attributes.color.array)
-    const [plain, red] = [colorsOf(sofa), colorsOf({ ...sofa, color: '#ff0000' })]
+    const [plain, red] = [colorsOf(sofa), colorsOf({ ...sofa, paint: '#ff0000' })]
     expect(red.filter((colors, i) => !colors.every((value, at) => value === plain[i][at]))).toHaveLength(1)
     const cloth = red.find(colors => colors[0] > 0.9)
     expect([...cloth.slice(0, 3)]).toEqual([1, 0, 0])
     expect(Math.min(...cloth.filter((_, i) => i % 3 === 0))).toBeLessThan(0.9) // the arms stay darker
-    const [one, other] = [models.templateFor(sofa), models.templateFor({ ...sofa, color: '#ff0000' })]
+    const [one, other] = [models.templateFor(sofa), models.templateFor({ ...sofa, paint: '#ff0000' })]
     expect(one.id).not.toBe(other.id)
-    expect(colorsOf({ ...speaker, color: '#ff0000' })).toEqual(colorsOf(speaker))
+    expect(colorsOf({ ...speaker, paint: '#ff0000' })).toEqual(colorsOf(speaker))
+    // a color belongs to the app: Stockwire Rental gives one to every item for its plain box
+    expect(colorsOf({ ...sofa, color: '#ff0000' })).toEqual(plain)
   })
 
   it('stay light enough to draw many of, also with very many round parts', () => {

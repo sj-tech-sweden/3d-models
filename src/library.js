@@ -68,7 +68,7 @@ const same = length => Math.round(length * 100) / 100
  *
  * A part is one thing to draw: { base, fileId, fit, turn, rotation, sx, sy, sz }. `base` is a built-in
  * model, `fileId` an uploaded one, `turn` how the model is turned in the item (0, 90, 180 or 270),
- * `rotation` how the item is turned, and sx, sy, sz are the item's width, depth and height. `color` is
+ * `rotation` how the item is turned, and sx, sy, sz are the item's width, depth and height. `paint` is
  * the colour of its cloth or lacquer ('#1f4f7a'), for the models that `modelColor` gives one for.
  */
 export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFor, reflections = 1, look, onChange } = {}) {
@@ -299,7 +299,7 @@ export function createModelLibrary(THREE, { mergeGeometries, loadFile, textureFo
     }
     if (!hasBaseModel(part.base)) return null
     const [w, d] = acrossAndDeep(part.turn, part.sx, part.sy)
-    return baseTemplate(part.base, part.color, w, d, part.sz)
+    return baseTemplate(part.base, part.paint, w, d, part.sz)
   }
 
   const up = new THREE.Vector3(0, 1, 0)

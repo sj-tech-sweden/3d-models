@@ -33,9 +33,9 @@ function stage(canvas) {
     renderer,
     camera,
     render: () => renderer.render(scene, camera),
-    show(library, base, { w, d, h }, color) {
+    show(library, base, { w, d, h }, paint) {
       if (shown) scene.remove(shown)
-      shown = library.objectFor({ base, sx: w, sy: d, sz: h, color })
+      shown = library.objectFor({ base, sx: w, sy: d, sz: h, paint })
       scene.add(shown)
     },
     lookAt({ w, d, h }) {
