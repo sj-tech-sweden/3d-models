@@ -67,7 +67,7 @@ function drumKit(w, d, h) {
   const size = Math.min(w, d)
   const tube = Math.min(size, h) * 0.008
   const drum = (x, y, z0, z1, r) => [
-    bar([x * w, y * d, z0 * h], [x * w, y * d, z1 * h], r * size, '#a33a33'),
+    bar([x * w, y * d, z0 * h], [x * w, y * d, z1 * h], r * size, '#a33a33', 'gloss'),
     ...[z0, z1].map(z => bar([x * w, y * d, (z - 0.012) * h], [x * w, y * d, (z + 0.012) * h], r * size * 1.04, METAL, 'metal')),
     bar([x * w, y * d, (z1 + 0.012) * h], [x * w, y * d, (z1 + 0.018) * h], r * size * 0.97, '#e9edf2'),
   ]
@@ -79,7 +79,7 @@ function drumKit(w, d, h) {
   const kick = Math.min(w * 0.17, h * 0.24)
   const across = (from, to, r, color, finish) => bar([0, from * d, kick], [0, to * d, kick], r * kick, color, finish)
   return [
-    across(-0.02, 0.4, 0.95, '#a33a33'),
+    across(-0.02, 0.4, 0.95, '#a33a33', 'gloss'),
     ...[-0.02, 0.4].map(y => across(y - 0.015, y + 0.015, 1, METAL, 'metal')),
     across(0.415, 0.42, 0.93, '#e9edf2'),
     across(0.42, 0.425, 0.3, DARK),
@@ -124,12 +124,12 @@ function stringed(w, d, h, { shape, body, thick, color, front, strings, pin = 0,
     const string = i => ((i + 0.5) / strings - 0.5) * neck * 0.8
     const bridge = inBody(shape === 'electric' ? 0.24 : shape === 'acoustic' ? 0.26 : 0.4)
     return [
-      plate(1, outline(1, start, end), -t * 0.5, face - t * 0.06, color),
-      plate(1, outline(0.95, start + (end - start) * 0.02, end - (end - start) * 0.02), face - t * 0.06, face, front),
+      plate(1, outline(1, start, end), -t * 0.5, face - t * 0.06, color, shape === 'electric' ? 'gloss' : 'wood'),
+      plate(1, outline(0.95, start + (end - start) * 0.02, end - (end - start) * 0.02), face - t * 0.06, face, front, shape === 'electric' ? 'gloss' : 'wood'),
       ...(pin ? [bar([0, -t * 0.1, low], [0, -t * 0.1, start + length * 0.01], Math.min(wide * 0.015, t * 0.1), METAL, 'metal')] : []),
-      box(0, face - t * 0.12, (inBody(0.75) + at(nut)) / 2, neck * 0.9, t * 0.2, at(nut) - inBody(0.75), color),
+      box(0, face - t * 0.12, (inBody(0.75) + at(nut)) / 2, neck * 0.9, t * 0.2, at(nut) - inBody(0.75), shape === 'electric' ? '#a9794a' : color),
       box(0, face + t * 0.05, (inBody(0.6) + at(nut)) / 2, neck, t * 0.08, at(nut) - inBody(0.6), EBONY),
-      box(0, face + t * 0.02, at(nut + 0.055), neck * (shape === 'bowed' ? 0.8 : 1.5), t * 0.12, length * 0.11, color),
+      box(0, face + t * 0.02, at(nut + 0.055), neck * (shape === 'bowed' ? 0.8 : 1.5), t * 0.12, length * 0.11, color, shape === 'electric' ? 'gloss' : 'wood'),
       ...Array.from({ length: strings }, (_, i) => bar([string(i), face + t * 0.17, bridge], [string(i), face + t * 0.12, at(nut)], gauge, '#d5d9de', 'metal')),
       ...Array.from({ length: strings }, (_, i) => {
         const side = i % 2 ? 1 : -1
@@ -240,17 +240,17 @@ function grandPiano(w, d, h) {
   const leg = Math.min(w, d) * 0.028
   const y = d / 2 - rim * 0.27
   const out = [
-    plate(2, outline(edge, 0.24), body[0], body[1], '#22252a'),
-    plate(2, outline(0, 0.22), body[1], body[1] + lid, CABINET),
-    box(0, y, body[0] + (deck - body[0]) / 2, w - 2 * edge, rim * 0.54, deck - body[0], '#22252a'),
-    ...[-1, 1].map(side => box(side * (w * 0.465 - edge), y, (body[0] + body[1]) / 2, w * 0.07, rim * 0.54, body[1] - body[0], '#22252a')),
+    plate(2, outline(edge, 0.24), body[0], body[1], '#22252a', 'gloss'),
+    plate(2, outline(0, 0.22), body[1], body[1] + lid, CABINET, 'gloss'),
+    box(0, y, body[0] + (deck - body[0]) / 2, w - 2 * edge, rim * 0.54, deck - body[0], '#22252a', 'gloss'),
+    ...[-1, 1].map(side => box(side * (w * 0.465 - edge), y, (body[0] + body[1]) / 2, w * 0.07, rim * 0.54, body[1] - body[0], '#22252a', 'gloss')),
     box(0, y + rim * 0.04, deck + h * 0.008, w * 0.86, rim * 0.42, h * 0.016, '#e9edf2'),
     box(0, d / 2 - d * 0.235, body[1] + lid + (h - body[1] - lid) / 2, w * 0.5, d * 0.012, h - body[1] - lid, '#34373c'), // music desk
     ...[[-0.42, 0.36], [0.42, 0.36], [-0.22, -0.36]].flatMap(([x, at]) => [
-      bar([x * w, at * d, h * 0.05], [x * w, at * d, body[0]], leg * 0.8, '#22252a', 'plain', leg * 1.3),
+      bar([x * w, at * d, h * 0.05], [x * w, at * d, body[0]], leg * 0.8, '#22252a', 'gloss', leg * 1.3),
       bar([x * w - leg * 0.4, at * d, h * 0.025], [x * w + leg * 0.4, at * d, h * 0.025], Math.min(h * 0.025, leg * 1.2), BRASS, 'metal'),
     ]),
-    box(0, d * 0.3, h * 0.31, w * 0.1, d * 0.02, h * 0.5, '#22252a'), // pedals
+    box(0, d * 0.3, h * 0.31, w * 0.1, d * 0.02, h * 0.5, '#22252a', 'gloss'), // pedals
     ...[-0.03, 0, 0.03].map(x => box(x * w, d * 0.335, h * 0.07, w * 0.014, d * 0.07, h * 0.015, BRASS, 'metal')),
   ]
   for (let i = 1; i < keys; i += 1) {
@@ -288,8 +288,8 @@ function congas(w, d, h) {
     const at = z => [x, 0, z * h]
     const wide = r * size
     return [
-      bar(at(0.16), at(0.5), wide * 0.6, shell, 'plain', wide * 0.95),
-      bar(at(0.5), at(0.92), wide * 0.95, shell, 'plain', wide * 0.8),
+      bar(at(0.16), at(0.5), wide * 0.6, shell, undefined, wide * 0.95),
+      bar(at(0.5), at(0.92), wide * 0.95, shell, undefined, wide * 0.8),
       bar(at(0.92), at(0.97), wide * 0.86, METAL, 'metal'),
       bar(at(0.97), at(1), wide * 0.8, '#e6d9bd'),
       bar(at(0.5), at(0.53), wide, METAL, 'metal'),
@@ -344,8 +344,8 @@ function accordion(w, d, h) {
   const step = (w * 0.34) / folds
   const keys = 14
   return [
-    box(-w * 0.27, 0, h / 2, w * 0.2, d * 0.9, h * 0.94, red),
-    box(w * 0.36, 0, h / 2, w * 0.24, d * 0.9, h * 0.94, red),
+    box(-w * 0.27, 0, h / 2, w * 0.2, d * 0.9, h * 0.94, red, 'gloss'),
+    box(w * 0.36, 0, h / 2, w * 0.24, d * 0.9, h * 0.94, red, 'gloss'),
     ...Array.from({ length: folds }, (_, i) => box(-w * 0.17 + step * (i + 0.5), 0, h / 2, step * (i % 2 ? 0.98 : 0.6), d * (i % 2 ? 0.86 : 0.78), h * (i % 2 ? 0.92 : 0.86), i % 2 ? '#26282c' : '#4a4d52')),
     box(-w * 0.43, d * 0.1, h / 2, w * 0.12, d * 0.5, h, '#22252a'),
     ...Array.from({ length: keys }, (_, i) => box(-w * 0.435, d * 0.37, h * (0.03 + (0.94 * (i + 0.5)) / keys), w * 0.12, d * 0.05, ((h * 0.94) / keys) * 0.9, '#e9edf2')),
@@ -376,12 +376,12 @@ function uprightPiano(w, d, h) {
   const keys = clamp(Math.round(w / 2.8), 14, 52)
   const step = (w - 2 * side) / keys
   const out = [
-    box(0, -d * 0.2, h * 0.49, w, d * 0.6, h * 0.98, black),
-    box(0, -d * 0.19, h * 0.99, w, d * 0.62, h * 0.02, CABINET),
-    box(0, d * 0.3, shelf - h * 0.05, w, d * 0.4, h * 0.06, black),
+    box(0, -d * 0.2, h * 0.49, w, d * 0.6, h * 0.98, black, 'gloss'),
+    box(0, -d * 0.19, h * 0.99, w, d * 0.62, h * 0.02, CABINET, 'gloss'),
+    box(0, d * 0.3, shelf - h * 0.05, w, d * 0.4, h * 0.06, black, 'gloss'),
     ...[-1, 1].flatMap(sx => [
-      box(sx * (w - side) / 2, d * 0.3, shelf + h * 0.01, side, d * 0.4, h * 0.08, black),
-      box(sx * (w / 2 - side), d * 0.42, h * 0.275, side, d * 0.08, h * 0.55, black),
+      box(sx * (w - side) / 2, d * 0.3, shelf + h * 0.01, side, d * 0.4, h * 0.08, black, 'gloss'),
+      box(sx * (w / 2 - side), d * 0.42, h * 0.275, side, d * 0.08, h * 0.55, black, 'gloss'),
     ]),
     box(0, d * 0.33, shelf - h * 0.01, w - 2 * side, d * 0.28, h * 0.02, '#e9edf2'),
     box(0, d * 0.12, h * 0.78, w * 0.5, d * 0.03, h * 0.14, '#34373c'), // music desk

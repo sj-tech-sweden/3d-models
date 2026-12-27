@@ -151,7 +151,7 @@ function cableTrunk(w, d, h) {
     ...endHandles(w, d, lift + body * 0.55, body, inset),
     ...colors.flatMap((color, i) => {
       const [x, y] = [w * (-0.27 + 0.27 * (i % 3)), d * (i < 3 ? -0.2 : 0.2)]
-      return arc(2, [x, y, floor + thick * 1.5], [r, r], thick, color, { pieces: 12 })
+      return arc(2, [x, y, floor + thick * 1.5], [r, r], thick, color, { pieces: 12, finish: 'rubber' })
     }),
   ]
 }

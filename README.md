@@ -16,7 +16,7 @@ npm install @sj-tech-sweden/3d-models three
 | `@sj-tech-sweden/3d-models/library` | Turns the models and uploaded `.glb` files into three.js meshes |
 | `@sj-tech-sweden/3d-models/names` | The names of the models and groups in English and Swedish: `modelName('grand_piano', 'sv')` |
 | `@sj-tech-sweden/3d-models/items` | Which model and height a thing on a stage plan gets: `modelOfItem('drum_kit')` |
-| `@sj-tech-sweden/3d-models/textures` | Paints the surfaces of laminate, metal and grille |
+| `@sj-tech-sweden/3d-models/textures` | Paints the surfaces, such as laminate, metal, grille, wood and cloth, and what they mirror |
 
 Run `npm run demo` to see every model.
 
@@ -26,12 +26,9 @@ Run `npm run demo` to see every model.
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { createModelLibrary } from '@sj-tech-sweden/3d-models/library'
-import { createTextures } from '@sj-tech-sweden/3d-models/textures'
 
-const textures = createTextures(THREE)
 const library = createModelLibrary(THREE, {
   mergeGeometries,
-  textureFor: textures.textureFor, // leave out for plain colours
   loadFile: id => fetchTheFile(id), // for uploaded .glb files, as an ArrayBuffer
   onChange: () => drawAgain(), // a file has loaded
 })
@@ -47,7 +44,11 @@ if (speaker) scene.add(speaker) // null means: draw a box
   `stretch`. Until the file has loaded, `base` is drawn.
 - To draw many of the same thing, use `templateFor` and `placement` with an `InstancedMesh`.
 - `look(material, role)` lets the app make things see-through or highlighted.
-- Call `library.dispose()` and `textures.dispose()` when the view closes. Don't dispose of the meshes yourself: they are
+- `paint` on an item gives its cloth or lacquer another colour: `{ base: 'sofa', paint: '#7a2633', … }`. `modelColor(base)` is
+  the colour it has otherwise, or null for a model that keeps its own colours, such as a speaker.
+- The library paints the textures and what shiny things mirror by itself. `textureFor` replaces the textures, and null gives
+  plain colours. Turn the reflections down with the lights: `library.setReflections(0.2)`.
+- Call `library.dispose()` when the view closes. Don't dispose of the meshes yourself: they are
   shared, and have `userData.shared`.
 
 An app takes a new version without any change of its own: it lists `BASE_MODELS`, and gets the names and the plan's models
@@ -57,7 +58,7 @@ from here. The rules for which product gets which model belong in the apps.
 
 1. Write a function in the file of its group in `src/models/`, and add it to the list at the bottom of the file. It gets
    the width, depth and height, and gives a list of shapes from `src/parts.js`. The top of `src/index.js` explains the
-   coordinates.
+   coordinates and the surfaces.
 2. Give it a usual size in `src/sizes.js` and a name in English and Swedish in `src/names.js`, and add its key to
    `RELEASED` in `tests/models.test.js`.
 3. If it is something on a stage plan, choose it in `src/items.js`.

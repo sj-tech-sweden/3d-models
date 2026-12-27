@@ -100,7 +100,7 @@ function ptzCamera(w, d, h) {
   const inner = Math.min(w * 0.36, head * 1.05)
   const tube = (from, to, size, color, finish, end = size) => bar([0, from * head, z], [0, to * head, z], size * head, color, finish, end * head)
   return [
-    bar([0, 0, 0], [0, 0, h * 0.16], r * 0.94, '#34373c', 'plain', r * 0.88),
+    bar([0, 0, 0], [0, 0, h * 0.16], r * 0.94, '#34373c', undefined, r * 0.88),
     bar([0, 0, h * 0.16], [0, 0, h * 0.22], r * 0.8, DARK),
     box(0, 0, h * 0.25, w * 0.94, r * 0.9, h * 0.06, '#3a3d42'),
     ...[-1, 1].flatMap(side => [

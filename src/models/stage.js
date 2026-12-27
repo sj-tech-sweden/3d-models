@@ -211,9 +211,9 @@ function drape(w, d, h) {
       bar([side * (w / 2 - pipe), 0, h * 0.02], [side * (w / 2 - pipe), 0, h], pipe, METAL, 'metal'),
     ]),
     bar([-w / 2 + pipe, 0, h - 2 * pipe], [w / 2 - pipe, 0, h - 2 * pipe], pipe, METAL, 'metal'),
-    box(0, 0, h * 0.5, w * 0.92, d * 0.06, h * 0.92, cloth),
+    box(0, 0, h * 0.5, w * 0.92, d * 0.06, h * 0.92, cloth, 'fabric'),
   ]
-  for (let i = 0; i < folds; i += 1) out.push(bar([-w * 0.46 + step * (i + 0.5), 0, h * 0.03], [-w * 0.46 + step * (i + 0.5), 0, h * 0.95], r, i % 2 ? cloth : '#672030', 'plain', r * 0.8))
+  for (let i = 0; i < folds; i += 1) out.push(bar([-w * 0.46 + step * (i + 0.5), 0, h * 0.03], [-w * 0.46 + step * (i + 0.5), 0, h * 0.95], r, i % 2 ? cloth : '#672030', 'fabric', r * 0.8))
   return out
 }
 
@@ -223,7 +223,7 @@ function table(w, d, h) {
   const x = w * 0.42
   const y = d * 0.4
   return [
-    box(0, 0, h - top / 2, w, d, top, '#b99c74', 'laminate'),
+    box(0, 0, h - top / 2, w, d, top, '#b99c74'),
     box(0, 0, h - top * 1.2, w * 0.94, d * 0.9, top * 0.4, '#4a4d52'),
     ...[-1, 1].flatMap(sx => [
       ...[-1, 1].map(sy => bar([sx * x, sy * y, 0], [sx * x, sy * y, h - top], r, METAL, 'metal')),
@@ -240,8 +240,8 @@ function chair(w, d, h) {
   const x = w * 0.5 - r
   const y = d * 0.5 - r
   return [
-    box(0, d * 0.03, seat, w * 0.9, d * 0.9, h * 0.06, '#34506e'),
-    box(0, -d * 0.44, h * 0.8, w * 0.86, d * 0.06, h * 0.34, '#34506e'),
+    box(0, d * 0.03, seat, w * 0.9, d * 0.9, h * 0.06, '#34506e', 'fabric'),
+    box(0, -d * 0.44, h * 0.8, w * 0.86, d * 0.06, h * 0.34, '#34506e', 'fabric'),
     ...[-1, 1].flatMap(side => [
       bar([side * x, -y, 0], [side * x, -y, h], r, METAL, 'metal'),
       bar([side * x, y, 0], [side * x, y, seat], r, METAL, 'metal'),
@@ -340,7 +340,7 @@ function stool(w, d, h) {
     ]),
     bar([0, 0, h * 0.2], [0, 0, h - thick], r * 1.5, METAL, 'metal'),
     bar([0, 0, h - thick], [0, 0, h - thick * 0.3], seat * 0.94, DARK, 'plain', seat),
-    bar([0, 0, h - thick * 0.3], [0, 0, h], seat, '#2b2d31', 'plain', seat * 0.86),
+    bar([0, 0, h - thick * 0.3], [0, 0, h], seat, '#2b2d31', 'fabric', seat * 0.86),
   ]
 }
 
@@ -385,12 +385,12 @@ function sofa(w, d, h) {
   const step = (w - 2 * arm) / cushions
   return [
     ...[-1, 1].flatMap(sx => [-1, 1].map(sy => bar([sx * w * 0.46, sy * d * 0.4, 0], [sx * w * 0.46, sy * d * 0.4, leg], Math.min(w, d) * 0.025, '#6b4a2c'))),
-    box(0, 0, (leg + seat * 0.7) / 2, w, d * 0.96, seat * 0.7 - leg, color),
-    box(0, -d * 0.38, (leg + h * 0.96) / 2, w, d * 0.24, h * 0.96 - leg, color),
-    ...[-1, 1].map(side => box(side * (w - arm) / 2, 0, (leg + h * 0.68) / 2, arm, d, h * 0.68 - leg, '#445664')),
+    box(0, 0, (leg + seat * 0.7) / 2, w, d * 0.96, seat * 0.7 - leg, color, 'fabric'),
+    box(0, -d * 0.38, (leg + h * 0.96) / 2, w, d * 0.24, h * 0.96 - leg, color, 'fabric'),
+    ...[-1, 1].map(side => box(side * (w - arm) / 2, 0, (leg + h * 0.68) / 2, arm, d, h * 0.68 - leg, '#445664', 'fabric')),
     ...Array.from({ length: cushions }, (_, i) => -w / 2 + arm + step * (i + 0.5)).flatMap(x => [
-      box(x, d * 0.1, seat * 0.85, step * 0.97, d * 0.74, seat * 0.3, '#5d7284'),
-      box(x, -d * 0.2, seat + (h - seat) * 0.5, step * 0.95, d * 0.16, (h - seat) * 0.98, '#5d7284'),
+      box(x, d * 0.1, seat * 0.85, step * 0.97, d * 0.74, seat * 0.3, '#5d7284', 'fabric'),
+      box(x, -d * 0.2, seat + (h - seat) * 0.5, step * 0.95, d * 0.16, (h - seat) * 0.98, '#5d7284', 'fabric'),
     ]),
   ]
 }

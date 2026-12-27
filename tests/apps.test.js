@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BASE_MODELS, PLAIN_BOX, groupOfModel, typicalSize } from '../src/index.js'
+import { BASE_MODELS, PLAIN_BOX, groupOfModel, modelColor, typicalSize } from '../src/index.js'
 import { ITEM_KINDS, heightOfItem, modelOfItem } from '../src/items.js'
 import { LANGUAGES, groupName, modelName } from '../src/names.js'
 
@@ -46,5 +46,12 @@ describe('things on a plan', () => {
       iem_transmitter iem_station amp_rack power_distro network_switch mixer camera camera_position projector switcher
       movingLight staticLight ledFixture hazer percussion_pad power_drop
     `.trim().split(/\s+/)))
+  })
+})
+
+describe('the colour of a model', () => {
+  it('can be chosen for cloth and lacquer only', () => {
+    for (const key of ['drape', 'chair', 'sofa', 'stage_roof', 'stool', 'electric_guitar', 'drum_kit', 'grand_piano', 'van']) expect(modelColor(key), key).toMatch(/^#[0-9a-f]{6}$/)
+    for (const key of ['speaker', 'truss', 'flight_case', 'mic_stand', 'cable_coil', 'cajon', PLAIN_BOX, 'not_here']) expect(modelColor(key), key).toBeNull()
   })
 })

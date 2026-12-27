@@ -50,7 +50,7 @@ function sennheiserE906(w, d, h) {
     const low = tall * 0.42
     return [
       bar([0, 0, 0], [0, 0, tall * 0.12], r, METAL, 'metal'),
-      bar([0, 0, tall * 0.12], [0, 0, tall * 0.4], r, '#26282c', 'plain', Math.min(across, deep) * 0.46),
+      bar([0, 0, tall * 0.12], [0, 0, tall * 0.4], r, '#26282c', undefined, Math.min(across, deep) * 0.46),
       plate(1, [[-0.3, low], [0.3, low], [0.5, low + tall * 0.07], [0.5, tall * 0.9], [0.3, tall], [-0.3, tall], [-0.5, tall * 0.9], [-0.5, low + tall * 0.07]].map(([x, z]) => [x * across, z]), -deep * 0.31, deep * 0.31, '#34373c'),
       box(0, deep * 0.36, (low + tall * 0.9) / 2 + tall * 0.02, across * 0.84, deep * 0.26, (tall * 0.9 - low) * 0.86, '#a4a9af', 'grille'),
       box(0, -deep * 0.36, (low + tall * 0.9) / 2 + tall * 0.02, across * 0.84, deep * 0.26, (tall * 0.9 - low) * 0.86, '#6a6e74', 'grille'),
